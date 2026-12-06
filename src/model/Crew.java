@@ -2,15 +2,19 @@ package model;
 
 import java.util.Objects;
 
+/**
+ * Represents a municipal field crew, its specialty, current zone, availability, and active workload.
+ */
 public class Crew {
     private final String crewId;
     private final String name;
     private final ServiceCategory specialty;
-    private String zoneId;
+    private String currentZoneId;
     private boolean available;
     private int activeWorkload;
 
-    public Crew(String crewId, String name, ServiceCategory specialty, String zoneId, boolean available, int activeWorkload) {
+    public Crew(String crewId, String name, ServiceCategory specialty,
+                String currentZoneId, boolean available, int activeWorkload) {
         if (crewId == null || crewId.trim().isEmpty()) {
             throw new IllegalArgumentException("crewId must not be blank.");
         }
@@ -20,8 +24,8 @@ public class Crew {
         if (specialty == null) {
             throw new IllegalArgumentException("specialty must not be null.");
         }
-        if (zoneId == null || zoneId.trim().isEmpty()) {
-            throw new IllegalArgumentException("zoneId must not be blank.");
+        if (currentZoneId == null || currentZoneId.trim().isEmpty()) {
+            throw new IllegalArgumentException("currentZoneId must not be blank.");
         }
         if (activeWorkload < 0) {
             throw new IllegalArgumentException("activeWorkload must be non-negative.");
@@ -30,7 +34,7 @@ public class Crew {
         this.crewId = crewId.trim();
         this.name = name.trim();
         this.specialty = specialty;
-        this.zoneId = zoneId.trim();
+        this.currentZoneId = currentZoneId.trim();
         this.available = available;
         this.activeWorkload = activeWorkload;
     }
@@ -47,15 +51,15 @@ public class Crew {
         return specialty;
     }
 
-    public String getZoneId() {
-        return zoneId;
+    public String getCurrentZoneId() {
+        return currentZoneId;
     }
 
-    public void setZoneId(String zoneId) {
-        if (zoneId == null || zoneId.trim().isEmpty()) {
-            throw new IllegalArgumentException("zoneId must not be blank.");
+    public void setCurrentZoneId(String currentZoneId) {
+        if (currentZoneId == null || currentZoneId.trim().isEmpty()) {
+            throw new IllegalArgumentException("currentZoneId must not be blank.");
         }
-        this.zoneId = zoneId.trim();
+        this.currentZoneId = currentZoneId.trim();
     }
 
     public boolean isAvailable() {
@@ -78,3 +82,31 @@ public class Crew {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Crew)) {
+            return false;
+        }
+        Crew crew = (Crew) o;
+        return crewId.equals(crew.crewId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(crewId);
+    }
+
+    @Override
+    public String toString() {
+        return "Crew{"
+                + "crewId='" + crewId + '\''
+                + ", name='" + name + '\''
+                + ", specialty=" + specialty
+                + ", currentZoneId='" + currentZoneId + '\''
+                + ", available=" + available
+                + ", activeWorkload=" + activeWorkload
+                + '}';
+    }
+}
