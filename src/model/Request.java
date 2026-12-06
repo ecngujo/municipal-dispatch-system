@@ -1,11 +1,7 @@
 package model;
 
-import java.util.Objects;
 import structures.MyLinkedList;
 
-/**
- * Represents a citizen service request with urgency classification and custom linked-list status history.
- */
 public class Request {
     private final int requestId;
     private final String description;
@@ -77,12 +73,12 @@ public class Request {
         this.urgencyLevel = urgencyLevel;
     }
 
-    // Urgency 4-5 is classified as urgent (routed to the priority queue)
+    // Urgency 4 to 5 goes to the urgent priority queue
     public boolean isUrgent() {
         return urgencyLevel >= 4;
     }
 
-    // Urgency 1-3 is classified as routine (routed to the FIFO queue)
+    // Urgency 1 to 3 goes to the routine FIFO queue
     public boolean isRoutine() {
         return urgencyLevel <= 3;
     }
@@ -130,7 +126,6 @@ public class Request {
         updateStatus(newStatus, timestamp, "Status changed to " + newStatus);
     }
 
-    @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
@@ -142,12 +137,10 @@ public class Request {
         return requestId == request.requestId;
     }
 
-    @Override
     public int hashCode() {
-        return Objects.hash(requestId);
+        return Integer.hashCode(requestId);
     }
 
-    @Override
     public String toString() {
         return "Request{"
                 + "requestId=" + requestId

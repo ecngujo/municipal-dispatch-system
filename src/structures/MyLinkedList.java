@@ -2,10 +2,6 @@ package structures;
 
 import java.util.ArrayList;
 
-/**
- * Custom generic singly linked list used to store request status history.
- * Does not use java.util.LinkedList or inner classes.
- */
 public class MyLinkedList<T> {
     private ListNode<T> head;
     private ListNode<T> tail;
@@ -17,7 +13,6 @@ public class MyLinkedList<T> {
         this.size = 0;
     }
 
-    // Time: O(1), Auxiliary Space: O(1)
     public void addFirst(T data) {
         if (data == null) {
             throw new IllegalArgumentException("Element must not be null.");
@@ -33,7 +28,6 @@ public class MyLinkedList<T> {
         size++;
     }
 
-    // Time: O(1), Auxiliary Space: O(1)
     public void addLast(T data) {
         if (data == null) {
             throw new IllegalArgumentException("Element must not be null.");
@@ -49,7 +43,6 @@ public class MyLinkedList<T> {
         size++;
     }
 
-    // Time: O(n), Auxiliary Space: O(1)
     public T get(int index) {
         checkIndex(index);
         ListNode<T> current = head;
@@ -59,7 +52,6 @@ public class MyLinkedList<T> {
         return current.data;
     }
 
-    // Time: O(n), Auxiliary Space: O(1)
     public T removeAt(int index) {
         checkIndex(index);
         T removedData;
@@ -87,17 +79,14 @@ public class MyLinkedList<T> {
         return removedData;
     }
 
-    // Time: O(1), Auxiliary Space: O(1)
     public int size() {
         return size;
     }
 
-    // Time: O(1), Auxiliary Space: O(1)
     public boolean isEmpty() {
         return size == 0;
     }
 
-    // Time: O(n), Auxiliary Space: O(n)
     public ArrayList<T> toArrayList() {
         ArrayList<T> result = new ArrayList<T>(size);
         ListNode<T> current = head;

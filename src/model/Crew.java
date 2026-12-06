@@ -1,10 +1,5 @@
 package model;
 
-import java.util.Objects;
-
-/**
- * Represents a municipal field crew, its specialty, current zone, availability, and active workload.
- */
 public class Crew {
     private final String crewId;
     private final String name;
@@ -81,7 +76,6 @@ public class Crew {
         this.activeWorkload = activeWorkload;
     }
 
-    @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
@@ -93,12 +87,10 @@ public class Crew {
         return crewId.equals(crew.crewId);
     }
 
-    @Override
     public int hashCode() {
-        return Objects.hash(crewId);
+        return crewId.hashCode();
     }
 
-    @Override
     public String toString() {
         return "Crew{"
                 + "crewId='" + crewId + '\''

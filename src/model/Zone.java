@@ -1,10 +1,5 @@
 package model;
 
-import java.util.Objects;
-
-/**
- * Represents a municipal service zone with a priority weight.
- */
 public class Zone {
     private final String zoneId;
     private final String zoneName;
@@ -45,7 +40,6 @@ public class Zone {
         this.priorityWeight = priorityWeight;
     }
 
-    @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
@@ -57,12 +51,10 @@ public class Zone {
         return zoneId.equals(zone.zoneId);
     }
 
-    @Override
     public int hashCode() {
-        return Objects.hash(zoneId);
+        return zoneId.hashCode();
     }
 
-    @Override
     public String toString() {
         return "Zone{"
                 + "zoneId='" + zoneId + '\''

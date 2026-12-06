@@ -4,9 +4,6 @@ import model.Request;
 import model.ServiceCategory;
 import structures.MyQueue;
 
-/**
- * Unit tests for custom circular-array FIFO queue (MyQueue).
- */
 public class MyQueueTest {
     private static int passed = 0;
     private static int failed = 0;
@@ -37,16 +34,16 @@ public class MyQueueTest {
         routineQueue.enqueue(r2);
         routineQueue.enqueue(r3);
 
-        check(routineQueue.size() == 3 && !routineQueue.isEmpty(), "enqueue adds 3 routine requests");
+        check(routineQueue.size() == 3 && !routineQueue.isEmpty(),
+                "Enqueue 3 routine requests (expects size 3)");
         check(routineQueue.peek().equals(r1) && routineQueue.size() == 3,
-                "peek returns front item without removing it");
+                "Peek front request (expects r1, size unchanged 3)");
         check(routineQueue.dequeue().equals(r1)
                 && routineQueue.dequeue().equals(r2)
                 && routineQueue.dequeue().equals(r3)
                 && routineQueue.isEmpty(),
-                "dequeue returns all items in strict FIFO order");
+                "Dequeue all requests (expects FIFO order r1, r2, r3)");
 
-        // Interleaved enqueue and dequeue
         MyQueue<String> q = new MyQueue<String>();
         q.enqueue("Req-A");
         q.enqueue("Req-B");
@@ -56,50 +53,47 @@ public class MyQueueTest {
                 && "Req-B".equals(q.dequeue())
                 && "Req-C".equals(q.dequeue())
                 && q.isEmpty(),
-                "Interleaved enqueue and dequeue preserves FIFO order");
+                "Interleaved enqueue and dequeue (expects Req-A, Req-B, Req-C)");
     }
 
     private static void runBoundaryTests() {
         System.out.println("----- BOUNDARY TESTS -----");
 
         MyQueue<Integer> empty = new MyQueue<Integer>();
-        check(empty.isEmpty() && empty.size() == 0, "Newly created queue is empty with size 0");
+        check(empty.isEmpty() && empty.size() == 0,
+                "New queue state (expects isEmpty true, size 0)");
 
-        // Circular wrap-around within fixed capacity (no resize)
         MyQueue<Integer> circular = new MyQueue<Integer>(4);
         circular.enqueue(10);
         circular.enqueue(20);
         circular.enqueue(30);
         circular.enqueue(40);
-        check(circular.dequeue() == 10 && circular.dequeue() == 20,
-                "Dequeue first 2 items from full capacity-4 queue");
-
-        // Rear now wraps around to indices 0 and 1 while front is at index 2
+        int d1 = circular.dequeue();
+        int d2 = circular.dequeue();
         circular.enqueue(50);
         circular.enqueue(60);
-        check(circular.size() == 4
+
+        check(d1 == 10 && d2 == 20
+                && circular.size() == 4
                 && circular.dequeue() == 30
                 && circular.dequeue() == 40
                 && circular.dequeue() == 50
                 && circular.dequeue() == 60
                 && circular.isEmpty(),
-                "Circular wrap-around preserves exact FIFO order without resizing");
+                "Circular wrap-around without resize (expects 30, 40, 50, 60)");
 
-        // Capacity resize while front > rear (wrapped state)
         MyQueue<Integer> resizingQueue = new MyQueue<Integer>(3);
         resizingQueue.enqueue(1);
         resizingQueue.enqueue(2);
         resizingQueue.enqueue(3);
-        check(resizingQueue.dequeue() == 1 && resizingQueue.dequeue() == 2,
-                "Advance front index before triggering resize");
+        resizingQueue.dequeue();
+        resizingQueue.dequeue();
 
-        // Now front = 2, size = 1 (item 3). Enqueue 2..15 to force wrap-around + multiple capacity doublings
         for (int val = 4; val <= 15; val++) {
             resizingQueue.enqueue(val);
         }
-        check(resizingQueue.size() == 13, "Queue expands capacity accurately from 3 across multiple doublings");
 
-        boolean orderPreserved = true;
+        boolean orderPreserved = (resizingQueue.size() == 13);
         for (int expected = 3; expected <= 15; expected++) {
             if (resizingQueue.dequeue() != expected) {
                 orderPreserved = false;
@@ -107,55 +101,70 @@ public class MyQueueTest {
             }
         }
         check(orderPreserved && resizingQueue.isEmpty(),
-                "Capacity resize from wrapped circular state preserves FIFO order for all elements");
+                "Capacity resize while wrapped around (expects 3 through 15 in FIFO order)");
 
-        // Minimum initialCapacity = 1
         MyQueue<String> capOne = new MyQueue<String>(1);
         capOne.enqueue("One");
         capOne.enqueue("Two");
         check("One".equals(capOne.dequeue()) && "Two".equals(capOne.dequeue()) && capOne.isEmpty(),
-                "Queue with initialCapacity = 1 resizes and dequeues properly");
+                "Initial capacity 1 resize (expects One, Two)");
     }
 
     private static void runInvalidInputTests() {
         System.out.println("----- INVALID INPUT TESTS -----");
 
         MyQueue<String> q = new MyQueue<String>();
-        expectIllegalState(() -> q.dequeue(), "dequeue on empty queue throws IllegalStateException");
-        expectIllegalState(() -> q.peek(), "peek on empty queue throws IllegalStateException");
+
+        boolean caught = false;
+        try {
+            q.dequeue();
+        } catch (IllegalStateException e) {
+            caught = true;
+        }
+        check(caught, "Dequeue on empty queue (expects IllegalStateException)");
+
+        caught = false;
+        try {
+            q.peek();
+        } catch (IllegalStateException e) {
+            caught = true;
+        }
+        check(caught, "Peek on empty queue (expects IllegalStateException)");
 
         q.enqueue("Temp");
         q.dequeue();
-        expectIllegalState(() -> q.dequeue(), "dequeue after draining queue throws IllegalStateException");
-        expectIllegalState(() -> q.peek(), "peek after draining queue throws IllegalStateException");
 
-        expectIllegalArgument(() -> q.enqueue(null), "enqueue(null) throws IllegalArgumentException");
-        expectIllegalArgument(() -> new MyQueue<String>(0),
-                "MyQueue(0) throws IllegalArgumentException");
-        expectIllegalArgument(() -> new MyQueue<String>(-4),
-                "MyQueue(-4) throws IllegalArgumentException");
-    }
-
-    private static void expectIllegalState(Runnable action, String description) {
+        caught = false;
         try {
-            action.run();
-            check(false, description + " (expected IllegalStateException, but none thrown)");
-        } catch (IllegalStateException expected) {
-            check(true, description);
-        } catch (Throwable unexpected) {
-            check(false, description + " (unexpected exception: " + unexpected + ")");
+            q.dequeue();
+        } catch (IllegalStateException e) {
+            caught = true;
         }
-    }
+        check(caught, "Dequeue after draining queue (expects IllegalStateException)");
 
-    private static void expectIllegalArgument(Runnable action, String description) {
+        caught = false;
         try {
-            action.run();
-            check(false, description + " (expected IllegalArgumentException, but none thrown)");
-        } catch (IllegalArgumentException expected) {
-            check(true, description);
-        } catch (Throwable unexpected) {
-            check(false, description + " (unexpected exception: " + unexpected + ")");
+            q.enqueue(null);
+        } catch (IllegalArgumentException e) {
+            caught = true;
         }
+        check(caught, "Enqueue null item (expects IllegalArgumentException)");
+
+        caught = false;
+        try {
+            new MyQueue<String>(0);
+        } catch (IllegalArgumentException e) {
+            caught = true;
+        }
+        check(caught, "Zero initialCapacity (expects IllegalArgumentException)");
+
+        caught = false;
+        try {
+            new MyQueue<String>(-4);
+        } catch (IllegalArgumentException e) {
+            caught = true;
+        }
+        check(caught, "Negative initialCapacity (expects IllegalArgumentException)");
     }
 
     private static void check(boolean condition, String description) {

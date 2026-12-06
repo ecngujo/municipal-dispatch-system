@@ -1,10 +1,5 @@
 package model;
 
-import java.util.Objects;
-
-/**
- * Represents one entry in a service request's status history.
- */
 public class StatusRecord {
     private final Status status;
     private final long timestamp;
@@ -37,7 +32,6 @@ public class StatusRecord {
         return note;
     }
 
-    @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
@@ -51,12 +45,13 @@ public class StatusRecord {
                 && note.equals(that.note);
     }
 
-    @Override
     public int hashCode() {
-        return Objects.hash(status, timestamp, note);
+        int result = status.hashCode();
+        result = 31 * result + Long.hashCode(timestamp);
+        result = 31 * result + note.hashCode();
+        return result;
     }
 
-    @Override
     public String toString() {
         return "StatusRecord{"
                 + "status=" + status

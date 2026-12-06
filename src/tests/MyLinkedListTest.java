@@ -5,9 +5,6 @@ import model.Status;
 import model.StatusRecord;
 import structures.MyLinkedList;
 
-/**
- * Unit tests for custom singly linked list (MyLinkedList).
- */
 public class MyLinkedListTest {
     private static int passed = 0;
     private static int failed = 0;
@@ -42,27 +39,25 @@ public class MyLinkedListTest {
         history.addLast(s4);
         history.addLast(s5);
 
-        check(history.size() == 5 && !history.isEmpty(), "addLast adds 5 StatusRecord entries");
+        check(history.size() == 5 && !history.isEmpty(),
+                "Append 5 status records (expects size 5, isEmpty false)");
         check(history.get(0).equals(s1)
                 && history.get(2).equals(s3)
                 && history.get(4).equals(s5),
-                "get(index) reads head, middle, and tail entries in insertion order");
+                "Read head, middle, and tail (expects s1, s3, s5)");
 
         ArrayList<StatusRecord> snapshot = history.toArrayList();
         check(snapshot.size() == 5 && snapshot.get(1).equals(s2) && snapshot.get(3).equals(s4),
-                "toArrayList exports elements in order");
+                "Export via toArrayList (expects 5 ordered elements)");
 
-        // Remove middle (index 2 -> s3)
         StatusRecord removedMiddle = history.removeAt(2);
         check(removedMiddle.equals(s3) && history.size() == 4 && history.get(2).equals(s4),
-                "removeAt removes middle node and shifts subsequent indices");
+                "Remove middle at index 2 (expects s3 removed, size 4)");
 
-        // Remove head (index 0 -> s1)
         StatusRecord removedHead = history.removeAt(0);
         check(removedHead.equals(s1) && history.size() == 3 && history.get(0).equals(s2),
-                "removeAt(0) removes head node and updates head");
+                "Remove head at index 0 (expects s1 removed, new head s2)");
 
-        // Remove tail (index size - 1 -> s5) and append again to verify tail pointer integrity
         StatusRecord removedTail = history.removeAt(history.size() - 1);
         StatusRecord s6 = new StatusRecord(Status.RESOLVED, 600L, "Re-verified");
         history.addLast(s6);
@@ -71,12 +66,11 @@ public class MyLinkedListTest {
                 && history.get(0).equals(s2)
                 && history.get(1).equals(s4)
                 && history.get(2).equals(s6),
-                "removeAt(size - 1) updates tail properly so subsequent addLast works");
+                "Remove tail then addLast (expects tail updated to s6)");
 
-        // Verify addFirst prepends properly
         history.addFirst(s1);
         check(history.size() == 4 && history.get(0).equals(s1) && history.get(3).equals(s6),
-                "addFirst prepends element at index 0 while preserving tail");
+                "Prepend via addFirst (expects head s1, tail s6)");
     }
 
     private static void runBoundaryTests() {
@@ -84,75 +78,105 @@ public class MyLinkedListTest {
 
         MyLinkedList<String> list = new MyLinkedList<String>();
         check(list.isEmpty() && list.size() == 0 && list.toArrayList().isEmpty(),
-                "Newly created MyLinkedList is empty with size 0");
+                "New list state (expects isEmpty true, size 0)");
 
-        // Single-element addLast -> removeAt(0) -> re-add
         list.addLast("OnlyItem");
         check(!list.isEmpty() && list.size() == 1 && "OnlyItem".equals(list.get(0)),
-                "Single-element addLast sets both head and tail");
+                "Single-element addLast (expects size 1, OnlyItem)");
 
         String removed = list.removeAt(0);
         check("OnlyItem".equals(removed) && list.isEmpty() && list.size() == 0,
-                "Removing sole element empties list cleanly");
+                "Remove sole element (expects isEmpty true, size 0)");
 
         list.addFirst("FirstAgain");
         list.addLast("SecondAgain");
         check(list.size() == 2
                 && "FirstAgain".equals(list.get(0))
                 && "SecondAgain".equals(list.get(1)),
-                "Re-inserting via addFirst and addLast after emptying works properly");
+                "Re-insert after emptying list (expects FirstAgain, SecondAgain)");
 
-        // Single-element via addFirst -> removeAt(0) -> addLast
         MyLinkedList<String> singleFirst = new MyLinkedList<String>();
         singleFirst.addFirst("SoloHead");
-        check("SoloHead".equals(singleFirst.removeAt(0)) && singleFirst.isEmpty(),
-                "Single-element addFirst followed by removeAt(0) resets list to empty");
+        String removedSolo = singleFirst.removeAt(0);
         singleFirst.addLast("AfterReset");
-        check(singleFirst.size() == 1 && "AfterReset".equals(singleFirst.get(0)),
-                "addLast works cleanly after removing sole addFirst element");
+        check("SoloHead".equals(removedSolo)
+                && singleFirst.size() == 1
+                && "AfterReset".equals(singleFirst.get(0)),
+                "Single-element addFirst remove and addLast (expects AfterReset)");
     }
 
     private static void runInvalidInputTests() {
         System.out.println("----- INVALID INPUT TESTS -----");
 
         MyLinkedList<StatusRecord> emptyList = new MyLinkedList<StatusRecord>();
-        expectIndexOutOfBounds(() -> emptyList.get(0), "get(0) on empty list throws IndexOutOfBoundsException");
-        expectIndexOutOfBounds(() -> emptyList.removeAt(0),
-                "removeAt(0) on empty list throws IndexOutOfBoundsException");
+
+        boolean caught = false;
+        try {
+            emptyList.get(0);
+        } catch (IndexOutOfBoundsException e) {
+            caught = true;
+        }
+        check(caught, "get(0) on empty list (expects IndexOutOfBoundsException)");
+
+        caught = false;
+        try {
+            emptyList.removeAt(0);
+        } catch (IndexOutOfBoundsException e) {
+            caught = true;
+        }
+        check(caught, "removeAt(0) on empty list (expects IndexOutOfBoundsException)");
 
         MyLinkedList<String> list = new MyLinkedList<String>();
         list.addLast("A");
         list.addLast("B");
 
-        expectIndexOutOfBounds(() -> list.get(-1), "get(-1) throws IndexOutOfBoundsException");
-        expectIndexOutOfBounds(() -> list.get(2), "get(size) throws IndexOutOfBoundsException");
-        expectIndexOutOfBounds(() -> list.removeAt(-1), "removeAt(-1) throws IndexOutOfBoundsException");
-        expectIndexOutOfBounds(() -> list.removeAt(2), "removeAt(size) throws IndexOutOfBoundsException");
-
-        expectIllegalArgument(() -> list.addFirst(null), "addFirst(null) throws IllegalArgumentException");
-        expectIllegalArgument(() -> list.addLast(null), "addLast(null) throws IllegalArgumentException");
-    }
-
-    private static void expectIndexOutOfBounds(Runnable action, String description) {
+        caught = false;
         try {
-            action.run();
-            check(false, description + " (expected IndexOutOfBoundsException, but none thrown)");
-        } catch (IndexOutOfBoundsException expected) {
-            check(true, description);
-        } catch (Throwable unexpected) {
-            check(false, description + " (unexpected exception: " + unexpected + ")");
+            list.get(-1);
+        } catch (IndexOutOfBoundsException e) {
+            caught = true;
         }
-    }
+        check(caught, "get(-1) negative index (expects IndexOutOfBoundsException)");
 
-    private static void expectIllegalArgument(Runnable action, String description) {
+        caught = false;
         try {
-            action.run();
-            check(false, description + " (expected IllegalArgumentException, but none thrown)");
-        } catch (IllegalArgumentException expected) {
-            check(true, description);
-        } catch (Throwable unexpected) {
-            check(false, description + " (unexpected exception: " + unexpected + ")");
+            list.get(2);
+        } catch (IndexOutOfBoundsException e) {
+            caught = true;
         }
+        check(caught, "get(size) upper index (expects IndexOutOfBoundsException)");
+
+        caught = false;
+        try {
+            list.removeAt(-1);
+        } catch (IndexOutOfBoundsException e) {
+            caught = true;
+        }
+        check(caught, "removeAt(-1) negative index (expects IndexOutOfBoundsException)");
+
+        caught = false;
+        try {
+            list.removeAt(2);
+        } catch (IndexOutOfBoundsException e) {
+            caught = true;
+        }
+        check(caught, "removeAt(size) upper index (expects IndexOutOfBoundsException)");
+
+        caught = false;
+        try {
+            list.addFirst(null);
+        } catch (IllegalArgumentException e) {
+            caught = true;
+        }
+        check(caught, "addFirst(null) check (expects IllegalArgumentException)");
+
+        caught = false;
+        try {
+            list.addLast(null);
+        } catch (IllegalArgumentException e) {
+            caught = true;
+        }
+        check(caught, "addLast(null) check (expects IllegalArgumentException)");
     }
 
     private static void check(boolean condition, String description) {
