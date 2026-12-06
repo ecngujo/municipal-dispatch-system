@@ -2,19 +2,13 @@ package structures;
 
 import java.util.ArrayList;
 
+/**
+ * Custom generic singly linked list used to store request status history.
+ * Does not use java.util.LinkedList or inner classes.
+ */
 public class MyLinkedList<T> {
-    private static class Node<T> {
-        T data;
-        Node<T> next;
-
-        Node(T data) {
-            this.data = data;
-            this.next = null;
-        }
-    }
-
-    private Node<T> head;
-    private Node<T> tail;
+    private ListNode<T> head;
+    private ListNode<T> tail;
     private int size;
 
     public MyLinkedList() {
@@ -23,11 +17,12 @@ public class MyLinkedList<T> {
         this.size = 0;
     }
 
+    // Time: O(1), Auxiliary Space: O(1)
     public void addFirst(T data) {
         if (data == null) {
             throw new IllegalArgumentException("Element must not be null.");
         }
-        Node<T> newNode = new Node<>(data);
+        ListNode<T> newNode = new ListNode<T>(data);
         if (isEmpty()) {
             head = newNode;
             tail = newNode;
@@ -38,11 +33,12 @@ public class MyLinkedList<T> {
         size++;
     }
 
+    // Time: O(1), Auxiliary Space: O(1)
     public void addLast(T data) {
         if (data == null) {
             throw new IllegalArgumentException("Element must not be null.");
         }
-        Node<T> newNode = new Node<>(data);
+        ListNode<T> newNode = new ListNode<T>(data);
         if (isEmpty()) {
             head = newNode;
             tail = newNode;
@@ -53,15 +49,17 @@ public class MyLinkedList<T> {
         size++;
     }
 
+    // Time: O(n), Auxiliary Space: O(1)
     public T get(int index) {
         checkIndex(index);
-        Node<T> current = head;
+        ListNode<T> current = head;
         for (int i = 0; i < index; i++) {
             current = current.next;
         }
         return current.data;
     }
 
+    // Time: O(n), Auxiliary Space: O(1)
     public T removeAt(int index) {
         checkIndex(index);
         T removedData;
@@ -73,11 +71,11 @@ public class MyLinkedList<T> {
                 tail = null;
             }
         } else {
-            Node<T> prev = head;
+            ListNode<T> prev = head;
             for (int i = 0; i < index - 1; i++) {
                 prev = prev.next;
             }
-            Node<T> target = prev.next;
+            ListNode<T> target = prev.next;
             removedData = target.data;
             prev.next = target.next;
             if (target == tail) {
@@ -89,17 +87,20 @@ public class MyLinkedList<T> {
         return removedData;
     }
 
+    // Time: O(1), Auxiliary Space: O(1)
     public int size() {
         return size;
     }
 
+    // Time: O(1), Auxiliary Space: O(1)
     public boolean isEmpty() {
         return size == 0;
     }
 
+    // Time: O(n), Auxiliary Space: O(n)
     public ArrayList<T> toArrayList() {
-        ArrayList<T> result = new ArrayList<>(size);
-        Node<T> current = head;
+        ArrayList<T> result = new ArrayList<T>(size);
+        ListNode<T> current = head;
         while (current != null) {
             result.add(current.data);
             current = current.next;

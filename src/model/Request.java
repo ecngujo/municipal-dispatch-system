@@ -1,61 +1,26 @@
 package model;
 
-import structures.MyLinkedList;
 import java.util.Objects;
+import structures.MyLinkedList;
 
+/**
+ * Represents a citizen service request with urgency classification and custom linked-list status history.
+ */
 public class Request {
-    public static class StatusRecord {
-        private final Status status;
-        private final long timestampEpochMs;
-        private final String note;
-
-        public StatusRecord(Status status, long timestampEpochMs, String note) {
-            if (status == null) {
-                throw new IllegalArgumentException("status must not be null.");
-            }
-            if (timestampEpochMs < 0) {
-                throw new IllegalArgumentException("timestampEpochMs must be non-negative.");
-            }
-            this.status = status;
-            this.timestampEpochMs = timestampEpochMs;
-            this.note = (note == null) ? "" : note.trim();
-        }
-
-        public Status getStatus() {
-            return status;
-        }
-
-        public long getTimestampEpochMs() {
-            return timestampEpochMs;
-        }
-
-        public String getNote() {
-            return note;
-        }
-
-        @Override
-        public String toString() {
-            return "StatusRecord{" +
-                    "status=" + status +
-                    ", timestampEpochMs=" + timestampEpochMs +
-                    ", note='" + note + '\'' +
-                    '}';
-        }
-    }
-
-    private final String requestId;
+    private final int requestId;
     private final String description;
     private final ServiceCategory category;
     private final String zoneId;
-    private final int urgencyLevel;
+    private int urgencyLevel;
     private Status status;
-    private final long createdAtEpochMs;
+    private final long createdAt;
+    private String assignedCrewId;
     private final MyLinkedList<StatusRecord> statusHistory;
 
-    public Request(String requestId, String description, ServiceCategory category,
-                   String zoneId, int urgencyLevel, long createdAtEpochMs) {
-        if (requestId == null || requestId.trim().isEmpty()) {
-            throw new IllegalArgumentException("requestId must not be blank.");
+    public Request(int requestId, String description, ServiceCategory category,
+                   String zoneId, int urgencyLevel, long createdAt) {
+        if (requestId < 0) {
+            throw new IllegalArgumentException("requestId must be non-negative.");
         }
         if (description == null || description.trim().isEmpty()) {
             throw new IllegalArgumentException("description must not be blank.");
@@ -69,22 +34,23 @@ public class Request {
         if (urgencyLevel < 1 || urgencyLevel > 5) {
             throw new IllegalArgumentException("urgencyLevel must be between 1 and 5.");
         }
-        if (createdAtEpochMs < 0) {
-            throw new IllegalArgumentException("createdAtEpochMs must be non-negative.");
+        if (createdAt < 0) {
+            throw new IllegalArgumentException("createdAt must be non-negative.");
         }
 
-        this.requestId = requestId.trim();
+        this.requestId = requestId;
         this.description = description.trim();
         this.category = category;
         this.zoneId = zoneId.trim();
         this.urgencyLevel = urgencyLevel;
         this.status = Status.SUBMITTED;
-        this.createdAtEpochMs = createdAtEpochMs;
-        this.statusHistory = new MyLinkedList<>();
-        this.statusHistory.addLast(new StatusRecord(Status.SUBMITTED, createdAtEpochMs, "Request submitted"));
+        this.createdAt = createdAt;
+        this.assignedCrewId = null;
+        this.statusHistory = new MyLinkedList<StatusRecord>();
+        this.statusHistory.addLast(new StatusRecord(Status.SUBMITTED, createdAt, "Request submitted"));
     }
 
-    public String getRequestId() {
+    public int getRequestId() {
         return requestId;
     }
 
@@ -104,10 +70,19 @@ public class Request {
         return urgencyLevel;
     }
 
+    public void setUrgencyLevel(int urgencyLevel) {
+        if (urgencyLevel < 1 || urgencyLevel > 5) {
+            throw new IllegalArgumentException("urgencyLevel must be between 1 and 5.");
+        }
+        this.urgencyLevel = urgencyLevel;
+    }
+
+    // Urgency 4-5 is classified as urgent (routed to the priority queue)
     public boolean isUrgent() {
         return urgencyLevel >= 4;
     }
 
+    // Urgency 1-3 is classified as routine (routed to the FIFO queue)
     public boolean isRoutine() {
         return urgencyLevel <= 3;
     }
@@ -116,12 +91,74 @@ public class Request {
         return status;
     }
 
-    public long getCreatedAtEpochMs() {
-        return createdAtEpochMs;
+    public long getCreatedAt() {
+        return createdAt;
+    }
+
+    public String getAssignedCrewId() {
+        return assignedCrewId;
+    }
+
+    public void setAssignedCrewId(String assignedCrewId) {
+        if (assignedCrewId == null) {
+            this.assignedCrewId = null;
+            return;
+        }
+        if (assignedCrewId.trim().isEmpty()) {
+            throw new IllegalArgumentException("assignedCrewId must not be blank.");
+        }
+        this.assignedCrewId = assignedCrewId.trim();
     }
 
     public MyLinkedList<StatusRecord> getStatusHistory() {
         return statusHistory;
     }
 
-    public void
+    public void updateStatus(Status newStatus, long timestamp, String note) {
+        if (newStatus == null) {
+            throw new IllegalArgumentException("newStatus must not be null.");
+        }
+        StatusRecord record = new StatusRecord(newStatus, timestamp, note);
+        this.status = newStatus;
+        this.statusHistory.addLast(record);
+    }
+
+    public void updateStatus(Status newStatus, long timestamp) {
+        if (newStatus == null) {
+            throw new IllegalArgumentException("newStatus must not be null.");
+        }
+        updateStatus(newStatus, timestamp, "Status changed to " + newStatus);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Request)) {
+            return false;
+        }
+        Request request = (Request) o;
+        return requestId == request.requestId;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(requestId);
+    }
+
+    @Override
+    public String toString() {
+        return "Request{"
+                + "requestId=" + requestId
+                + ", description='" + description + '\''
+                + ", category=" + category
+                + ", zoneId='" + zoneId + '\''
+                + ", urgencyLevel=" + urgencyLevel
+                + ", status=" + status
+                + ", createdAt=" + createdAt
+                + ", assignedCrewId='" + assignedCrewId + '\''
+                + ", historySize=" + statusHistory.size()
+                + '}';
+    }
+}
