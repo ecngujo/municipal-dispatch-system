@@ -1,0 +1,11 @@
+out/
+bin/
+target/
+*.class
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.env
+DAY*_TODO.md
