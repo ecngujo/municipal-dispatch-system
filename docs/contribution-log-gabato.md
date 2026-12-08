@@ -2,9 +2,9 @@
 
 ## 1. Member and Branch Summary
 
-- **Team Member:** `GABATO, [FIRST NAME]`
+- **Team Member:** `GABATO,LORENZ ANDREW`
 - **Feature Branch:** `feat/gabato-structures-service`
-- **GitHub Account Used:** `[github-username]`
+- **GitHub Account Used:** `AndrewGabes`
 - **Primary Responsibilities:**
   - Core domain models and enums (`ServiceCategory`, `Status`, `StatusRecord`, `Zone`, `Crew`, `Request`) with input validation
   - All five custom data structures built from scratch (`MyLinkedList`, `ListNode`, circular-array `MyQueue`, linked `MyStack`, array binary heap `MyPriorityQueue`, `RequestPriorityComparator`, and duplicate-safe `MyBST` / `BSTNode`)
