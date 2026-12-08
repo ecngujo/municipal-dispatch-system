@@ -19,7 +19,7 @@ public class TestRunner {
         System.out.println("     MUNICIPAL DISPATCH SYSTEM - MASTER TEST RUNNER");
         System.out.println("============================================================");
 
-        // Gabato Model and Custom Data Structure Suites (exit non-zero on failure)
+        // Gabato model and custom data structure suites
         runExitGuardedSuite("ModelValidationTest", 1, emptyArgs);
         runExitGuardedSuite("MyLinkedListTest", 2, emptyArgs);
         runExitGuardedSuite("MyQueueTest", 3, emptyArgs);
@@ -27,7 +27,7 @@ public class TestRunner {
         runExitGuardedSuite("MyPriorityQueueTest", 5, emptyArgs);
         runExitGuardedSuite("MyBSTTest", 6, emptyArgs);
 
-        // Ngujo Algorithm Suites
+        // Ngujo algorithm and benchmark suites
         GraphTest.passed = 0;
         GraphTest.failed = 0;
         GraphTest.main(emptyArgs);
@@ -52,6 +52,11 @@ public class TestRunner {
         GreedyDispatcherTest.failed = 0;
         GreedyDispatcherTest.main(emptyArgs);
         recordSuiteResult("GreedyDispatcherTest", GreedyDispatcherTest.passed, GreedyDispatcherTest.failed);
+
+        BenchmarkTest.passed = 0;
+        BenchmarkTest.failed = 0;
+        BenchmarkTest.main(emptyArgs);
+        recordSuiteResult("BenchmarkTest", BenchmarkTest.passed, BenchmarkTest.failed);
 
         // End-to-End Integration Suite
         DispatchServiceTest.passed = 0;

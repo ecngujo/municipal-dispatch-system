@@ -64,6 +64,7 @@ public class MyBST {
         if (target == null) {
             return false;
         }
+        // If multiple entries share this ID, remove one from the bucket without deleting the node
         if (target.entries.size() > 1) {
             target.entries.remove(target.entries.size() - 1);
             size--;
@@ -95,7 +96,7 @@ public class MyBST {
             return current.left;
         }
 
-        // Node with 2 children gets replaced by its inorder successor
+        // Node with 2 children gets replaced by its smallest right-subtree node
         BSTNode successor = findMin(current.right);
         current.key = successor.key;
         current.entries = successor.entries;

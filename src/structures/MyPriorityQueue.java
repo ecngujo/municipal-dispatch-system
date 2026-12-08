@@ -62,6 +62,7 @@ public class MyPriorityQueue<T> {
         if (isEmpty()) {
             throw new IllegalStateException("Priority queue is empty.");
         }
+        // Move last item to root and sift down so the heap stays valid
         T top = (T) heap[0];
         size--;
         if (size > 0) {
@@ -90,6 +91,7 @@ public class MyPriorityQueue<T> {
     }
 
     private void siftUp(int index) {
+        // Swap with parent while new item has higher priority
         int current = index;
         while (current > 0) {
             int parent = (current - 1) / 2;
@@ -105,6 +107,7 @@ public class MyPriorityQueue<T> {
     }
 
     private void siftDown(int index) {
+        // Pick the higher-priority child and swap downward until heap order is restored
         int current = index;
         while (2 * current + 1 < size) {
             int left = 2 * current + 1;
@@ -129,6 +132,7 @@ public class MyPriorityQueue<T> {
         if (comparator != null) {
             return comparator.compare(a, b);
         }
+        // Higher urgency comes first, then earlier timestamp, then smaller requestId
         if (a instanceof Request && b instanceof Request) {
             Request reqA = (Request) a;
             Request reqB = (Request) b;

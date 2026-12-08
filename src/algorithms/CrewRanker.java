@@ -26,6 +26,7 @@ public class CrewRanker {
             pq.add(crew);
         }
 
+        // Poll items out of the heap in best-to-worst readiness order
         ArrayList<Crew> ranked = new ArrayList<Crew>();
         while (!pq.isEmpty()) {
             ranked.add(pq.poll());
@@ -47,6 +48,7 @@ public class CrewRanker {
             pq.add(crew);
         }
 
+        // Poll items out of the heap in best-to-worst readiness order
         ArrayList<Crew> ranked = new ArrayList<Crew>();
         while (!pq.isEmpty()) {
             ranked.add(pq.poll());
@@ -80,6 +82,7 @@ class CrewReadinessComparator implements Comparator<Crew> {
             throw new IllegalArgumentException("Crew cannot be null");
         }
 
+        // Available crews always come ahead of unavailable crews
         if (a.isAvailable() != b.isAvailable()) {
             if (a.isAvailable()) {
                 return -1;

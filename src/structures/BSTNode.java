@@ -5,6 +5,7 @@ import model.Request;
 
 class BSTNode {
     int key;
+    // Holds all requests sharing the same requestId so duplicate IDs do not break the tree
     ArrayList<Request> entries;
     BSTNode left;
     BSTNode right;

@@ -71,6 +71,7 @@ public class MyLinkedList<T> {
             removedData = target.data;
             prev.next = target.next;
             if (target == tail) {
+                // Update tail when the last node is removed
                 tail = prev;
             }
         }

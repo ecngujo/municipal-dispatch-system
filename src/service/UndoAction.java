@@ -66,6 +66,7 @@ public class UndoAction {
                 true);
     }
 
+    // Save previous request and crew values before dispatching so undo can restore them
     public static UndoAction forDispatch(Request request, Status previousStatus, Crew crewBeforeDispatch) {
         if (crewBeforeDispatch == null) {
             throw new IllegalArgumentException("crewBeforeDispatch must not be null.");

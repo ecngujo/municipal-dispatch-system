@@ -1,5 +1,6 @@
 package service;
 
+import algorithms.BenchmarkRunner;
 import algorithms.Graph;
 import algorithms.GreedyDispatcher;
 import algorithms.SortResult;
@@ -16,6 +17,9 @@ import structures.MyLinkedList;
 
 public class ConsoleApp {
 
+    private static final String REQ_HEADER = " Pos | Req ID | Urgency | Category     | Zone | Status      | Crew       | Description";
+    private static final String REQ_DIVIDER = "-----+--------+---------+--------------+------+-------------+------------+----------------------";
+
     public static void main(String[] args) {
         DispatchService service = new DispatchService();
         loadInitialData(service);
@@ -23,23 +27,19 @@ public class ConsoleApp {
         System.out.println("============================================================");
         System.out.println("  MUNICIPAL SERVICE REQUEST AND FIELD CREW DISPATCH SYSTEM");
         System.out.println("============================================================");
-        System.out.println("Loaded Zones: " + service.getZones().size()
-                + " | Crews: " + service.getCrews().size()
-                + " | Urgent Heap: " + service.getUrgentQueueSize()
-                + " | Routine Queue: " + service.getRoutineQueueSize());
+        System.out.printf("Loaded Zones: %d | Crews: %d | Urgent Heap: %d | Routine Queue: %d%n",
+                service.getZones().size(), service.getCrews().size(),
+                service.getUrgentQueueSize(), service.getRoutineQueueSize());
 
         Scanner scanner = new Scanner(System.in);
         boolean running = true;
 
         while (running) {
             printMenu(service);
-            if (!scanner.hasNextLine()) {
-                break;
-            }
+            if (!scanner.hasNextLine()) break;
+            
             String rawChoice = scanner.nextLine().trim();
-            if (rawChoice.isEmpty()) {
-                continue;
-            }
+            if (rawChoice.isEmpty()) continue;
 
             int choice;
             try {
@@ -49,29 +49,22 @@ public class ConsoleApp {
                 continue;
             }
 
-            if (choice == 0) {
-                System.out.println("Exiting Municipal Dispatch System. Goodbye!");
-                running = false;
-            } else if (choice == 1) {
-                handleNetworkAndTraversal(service, scanner);
-            } else if (choice == 2) {
-                handleSubmitRequest(service, scanner);
-            } else if (choice == 3) {
-                handleViewQueues(service);
-            } else if (choice == 4) {
-                handleViewRankedCrews(service);
-            } else if (choice == 5) {
-                handleDispatchNext(service);
-            } else if (choice == 6) {
-                handleSearchById(service, scanner);
-            } else if (choice == 7) {
-                handleUpdateStatus(service, scanner);
-            } else if (choice == 8) {
-                handleServiceReportAndSorts(service, scanner);
-            } else if (choice == 9) {
-                handleUndo(service);
-            } else {
-                System.out.println("[Invalid Choice] Please choose an option from the menu.");
+            switch (choice) {
+                case 0: 
+                    System.out.println("Exiting Municipal Dispatch System. Goodbye!");
+                    running = false;
+                    break;
+                case 1: handleNetworkAndTraversal(service, scanner); break;
+                case 2: handleSubmitRequest(service, scanner); break;
+                case 3: handleViewQueues(service); break;
+                case 4: handleViewRankedCrews(service); break;
+                case 5: handleDispatchNext(service); break;
+                case 6: handleSearchById(service, scanner); break;
+                case 7: handleUpdateStatus(service, scanner); break;
+                case 8: handleServiceReportAndSorts(service, scanner); break;
+                case 9: handleUndo(service); break;
+                case 10: handleRunBenchmarks(); break;
+                default: System.out.println("[Invalid Choice] Please choose an option from the menu."); break;
             }
         }
     }
@@ -94,14 +87,15 @@ public class ConsoleApp {
         System.out.println("------------------------ MAIN MENU -------------------------");
         System.out.println(" (1) View Zone Network & Run BFS / DFS Traversal");
         System.out.println(" (2) Submit Citizen Service Request");
-        System.out.println(" (3) View Urgent Heap (" + service.getUrgentQueueSize()
-                + ") & Routine FIFO Queue (" + service.getRoutineQueueSize() + ")");
+        System.out.printf(" (3) View Urgent Heap (%d) & Routine FIFO Queue (%d)%n",
+                service.getUrgentQueueSize(), service.getRoutineQueueSize());
         System.out.println(" (4) View Standby Crews Ranked by Readiness (CrewRanker)");
         System.out.println(" (5) Dispatch Next Request (GreedyDispatcher) & Crew Route");
         System.out.println(" (6) Search Request by ID (MyBST + 3 Search Algorithms)");
         System.out.println(" (7) Update Request Status & View MyLinkedList History");
         System.out.println(" (8) Service Report & Compare All 5 Sorting Algorithms");
-        System.out.println(" (9) Undo Last Action (MyStack depth: " + service.getUndoStackSize() + ")");
+        System.out.printf(" (9) Undo Last Action (MyStack depth: %d)%n", service.getUndoStackSize());
+        System.out.println(" (10) Run Benchmarks (100 / 1,000 / 10,000)");
         System.out.println(" (0) Exit");
         System.out.print("Select option: ");
     }
@@ -110,48 +104,39 @@ public class ConsoleApp {
         ArrayList<Zone> zones = service.getZones();
         Graph graph = service.getZoneGraph();
 
-        System.out.println();
-        System.out.println("--- Municipal Service Zones & Connected Routes ---");
+        System.out.println("\n--- Municipal Service Zones & Connected Routes ---");
         if (zones.isEmpty()) {
             System.out.println("No service zones loaded.");
             return;
         }
 
-        for (int i = 0; i < zones.size(); i++) {
-            Zone z = zones.get(i);
+        for (Zone z : zones) {
             ArrayList<String> neighbors = graph.getNeighbors(z.getZoneId());
-            System.out.println(" " + z.getZoneId() + " - " + z.getZoneName()
-                    + " (weight " + z.getPriorityWeight() + ") -> Neighbors: " + neighbors);
+            System.out.printf(" %s - %-20s (weight %d) -> Neighbors: %s%n",
+                    z.getZoneId(), z.getZoneName(), z.getPriorityWeight(), neighbors);
         }
 
-        System.out.print("Enter start zone ID for BFS/DFS (press Enter for Z01): ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        System.out.print("\nEnter start zone ID for BFS/DFS (press Enter for Z01): ");
+        if (!scanner.hasNextLine()) return;
         String startZone = scanner.nextLine().trim();
-        if (startZone.isEmpty()) {
-            startZone = "Z01";
-        }
+        if (startZone.isEmpty()) startZone = "Z01";
 
         try {
             ArrayList<String> bfsOrder = service.bfsZones(startZone);
             ArrayList<String> dfsOrder = service.dfsZones(startZone);
-            System.out.println("BFS Order from " + startZone + ": " + bfsOrder);
-            System.out.println("DFS Order from " + startZone + ": " + dfsOrder);
+            System.out.printf("BFS Order from %s: %s%n", startZone, bfsOrder);
+            System.out.printf("DFS Order from %s: %s%n", startZone, dfsOrder);
         } catch (IllegalArgumentException e) {
             System.out.println("[Validation Error] " + e.getMessage());
         }
     }
 
     private static void handleSubmitRequest(DispatchService service, Scanner scanner) {
-        System.out.println();
-        System.out.println("--- Submit Citizen Service Request ---");
+        System.out.println("\n--- Submit Citizen Service Request ---");
 
         int autoId = service.getNextAutoRequestId();
         System.out.print("Enter Request ID (press Enter for auto ID " + autoId + "): ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        if (!scanner.hasNextLine()) return;
         String rawId = scanner.nextLine().trim();
         int requestId = autoId;
         if (!rawId.isEmpty()) {
@@ -164,15 +149,11 @@ public class ConsoleApp {
         }
 
         System.out.print("Enter description: ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        if (!scanner.hasNextLine()) return;
         String description = scanner.nextLine().trim();
 
         System.out.print("Enter category (WATER, ROAD, ELECTRICAL, SANITATION, PARKS): ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        if (!scanner.hasNextLine()) return;
         String rawCategory = scanner.nextLine().trim().toUpperCase();
         ServiceCategory category;
         try {
@@ -183,15 +164,11 @@ public class ConsoleApp {
         }
 
         System.out.print("Enter zone ID (e.g. Z01 to Z10): ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        if (!scanner.hasNextLine()) return;
         String zoneId = scanner.nextLine().trim().toUpperCase();
 
         System.out.print("Enter urgency level (1-3 Routine, 4-5 Urgent): ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        if (!scanner.hasNextLine()) return;
         String rawUrgency = scanner.nextLine().trim();
         int urgency;
         try {
@@ -206,19 +183,12 @@ public class ConsoleApp {
             Request req = new Request(requestId, description, category, zoneId, urgency, nowEpochSec);
             service.submitRequest(req);
 
-            String targetQueueName;
-            if (req.isUrgent()) {
-                targetQueueName = "MyPriorityQueue (Urgent Binary Heap)";
-            } else {
-                targetQueueName = "MyQueue (Routine Circular FIFO Queue)";
-            }
-            System.out.println("[Submitted] Request #" + req.getRequestId()
-                    + " routed to " + targetQueueName + ".");
+            String targetQueue = req.isUrgent() ? "MyPriorityQueue (Urgent Binary Heap)" : "MyQueue (Routine Circular FIFO Queue)";
+            System.out.printf("[Submitted] Request #%d routed to %s.%n", req.getRequestId(), targetQueue);
 
             ArrayList<Request> dupes = service.findDuplicateRequestsById(req.getRequestId());
             if (dupes.size() > 1) {
-                System.out.println("[MyBST Notice] Duplicate key #" + req.getRequestId()
-                        + " stored safely in BST node bucket (bucket size: " + dupes.size() + ").");
+                System.out.printf("[MyBST Notice] Duplicate key #%d stored in bucket (bucket size: %d).%n", req.getRequestId(), dupes.size());
             }
         } catch (IllegalArgumentException e) {
             System.out.println("[Validation Error] " + e.getMessage());
@@ -226,50 +196,47 @@ public class ConsoleApp {
     }
 
     private static void handleViewQueues(DispatchService service) {
-        System.out.println();
-        System.out.println("--- Urgent Priority Queue (MyPriorityQueue Binary Heap) ---");
-        ArrayList<Request> urgent = service.getPendingUrgentRequests();
-        if (urgent.isEmpty()) {
-            System.out.println(" (Empty)");
-        } else {
-            for (int i = 0; i < urgent.size(); i++) {
-                printRequestLine(i + 1, urgent.get(i));
-            }
-        }
+        System.out.println("\n--- Urgent Priority Queue (MyPriorityQueue Binary Heap) ---");
+        printQueue(service.getPendingUrgentRequests());
 
-        System.out.println();
-        System.out.println("--- Routine Queue (MyQueue Circular FIFO) ---");
-        ArrayList<Request> routine = service.getPendingRoutineRequests();
-        if (routine.isEmpty()) {
+        System.out.println("\n--- Routine Queue (MyQueue Circular FIFO) ---");
+        printQueue(service.getPendingRoutineRequests());
+    }
+
+    private static void printQueue(ArrayList<Request> list) {
+        if (list.isEmpty()) {
             System.out.println(" (Empty)");
-        } else {
-            for (int i = 0; i < routine.size(); i++) {
-                printRequestLine(i + 1, routine.get(i));
-            }
+            return;
+        }
+        System.out.println(REQ_HEADER);
+        System.out.println(REQ_DIVIDER);
+        for (int i = 0; i < list.size(); i++) {
+            printRequestLine(i + 1, list.get(i));
         }
     }
 
     private static void handleViewRankedCrews(DispatchService service) {
-        System.out.println();
-        System.out.println("--- Standby Crews Ranked by Readiness (CrewRanker + Comparator) ---");
+        System.out.println("\n--- Standby Crews Ranked by Readiness (CrewRanker + Comparator) ---");
         ArrayList<Crew> ranked = service.getRankedCrews();
         if (ranked.isEmpty()) {
             System.out.println("No crews registered.");
             return;
         }
+		
+        System.out.printf(" %-4s | %-8s | %-24s | %-12s | %-4s | %-9s | %s%n", 
+                "Rank", "Crew ID", "Name", "Specialty", "Zone", "Available", "Workload");
+        System.out.println("------+----------+--------------------------+--------------+------+-----------+---------");
+        
         for (int i = 0; i < ranked.size(); i++) {
             Crew c = ranked.get(i);
-            System.out.println(" #" + (i + 1) + " [" + c.getCrewId() + "] " + c.getName()
-                    + " | Specialty: " + c.getSpecialty()
-                    + " | Zone: " + c.getCurrentZoneId()
-                    + " | Available: " + c.isAvailable()
-                    + " | Workload: " + c.getActiveWorkload());
+            System.out.printf(" %-4d | %-8s | %-24s | %-12s | %-4s | %-9b | %d%n",
+                    (i + 1), c.getCrewId(), c.getName(), c.getSpecialty(),
+                    c.getCurrentZoneId(), c.isAvailable(), c.getActiveWorkload());
         }
     }
 
     private static void handleDispatchNext(DispatchService service) {
-        System.out.println();
-        System.out.println("--- Greedy Crew Dispatch ---");
+        System.out.println("\n--- Greedy Crew Dispatch ---");
         Request dispatched = service.dispatchNext();
         if (dispatched == null) {
             System.out.println("No queued request could be matched with an available crew right now.");
@@ -277,25 +244,21 @@ public class ConsoleApp {
         }
 
         Crew crew = service.findCrewById(dispatched.getAssignedCrewId());
-        System.out.println("[Dispatched] Request #" + dispatched.getRequestId()
-                + " (Urgency " + dispatched.getUrgencyLevel() + ", " + dispatched.getCategory()
-                + ", Zone " + dispatched.getZoneId() + ") -> Crew " + crew.getCrewId()
-                + " (" + crew.getName() + ")");
-        System.out.println("Updated Crew State -> Zone: " + crew.getCurrentZoneId()
-                + " | Active Workload: " + crew.getActiveWorkload()
-                + " | Available: " + crew.isAvailable());
+        System.out.printf("[Dispatched] Request #%d (Urgency %d, %s, Zone %s) -> Crew %s (%s)%n",
+                dispatched.getRequestId(), dispatched.getUrgencyLevel(), dispatched.getCategory(),
+                dispatched.getZoneId(), crew.getCrewId(), crew.getName());
+                
+        System.out.printf("Updated Crew State -> Zone: %s | Active Workload: %d | Available: %b%n",
+                crew.getCurrentZoneId(), crew.getActiveWorkload(), crew.isAvailable());
 
         ArrayList<String> route = service.planCrewRoute(crew.getCrewId());
         int routeKm = GreedyDispatcher.calculateRouteDistance(route, service.getZoneGraph());
-        System.out.println("Crew Active Multi-Stop Route: " + route + " (total " + routeKm + " km)");
+        System.out.printf("Crew Active Multi-Stop Route: %s (total %d km)%n", route, routeKm);
     }
 
     private static void handleSearchById(DispatchService service, Scanner scanner) {
-        System.out.println();
-        System.out.print("Enter Request ID to search: ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        System.out.print("\nEnter Request ID to search: ");
+        if (!scanner.hasNextLine()) return;
         String raw = scanner.nextLine().trim();
         int requestId;
         try {
@@ -316,17 +279,15 @@ public class ConsoleApp {
         Request binIterHit = service.searchByIdBinaryIterative(requestId);
         Request binRecHit = service.searchByIdBinaryRecursive(requestId);
 
-        System.out.println("--- Lookup Results for Request #" + requestId + " ---");
-        System.out.println(" MyBST Search:               " + formatSearchHit(bstHit));
-        System.out.println(" Sequential Search:          " + formatSearchHit(seqHit));
-        System.out.println(" Iterative Binary Search:    " + formatSearchHit(binIterHit));
-        System.out.println(" Recursive Binary Search:    " + formatSearchHit(binRecHit));
+        System.out.printf("--- Lookup Results for Request #%d ---%n", requestId);
+        System.out.printf(" %-25s : %s%n", "MyBST Search", formatSearchHit(bstHit));
+        System.out.printf(" %-25s : %s%n", "Sequential Search", formatSearchHit(seqHit));
+        System.out.printf(" %-25s : %s%n", "Iterative Binary Search", formatSearchHit(binIterHit));
+        System.out.printf(" %-25s : %s%n", "Recursive Binary Search", formatSearchHit(binRecHit));
 
         if (dupes.size() > 1) {
-            System.out.println(" MyBST Duplicate Bucket (" + dupes.size() + " entries with ID #" + requestId + "):");
-            for (int i = 0; i < dupes.size(); i++) {
-                printRequestLine(i + 1, dupes.get(i));
-            }
+            System.out.printf("\n MyBST Duplicate Bucket (%d entries with ID #%d):%n", dupes.size(), requestId);
+            printQueue(dupes);
         }
         if (bstHit != null) {
             printStatusHistory(bstHit);
@@ -334,11 +295,8 @@ public class ConsoleApp {
     }
 
     private static void handleUpdateStatus(DispatchService service, Scanner scanner) {
-        System.out.println();
-        System.out.print("Enter Request ID to update: ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        System.out.print("\nEnter Request ID to update: ");
+        if (!scanner.hasNextLine()) return;
         String rawId = scanner.nextLine().trim();
         int requestId;
         try {
@@ -348,10 +306,25 @@ public class ConsoleApp {
             return;
         }
 
-        System.out.print("Enter new Status (QUEUED, ASSIGNED, IN_PROGRESS, RESOLVED, CANCELLED): ");
-        if (!scanner.hasNextLine()) {
+        if (requestId < 0) {
+            System.out.println("[Validation Error] Request ID must be non-negative.");
             return;
         }
+
+        Request existingRequest = service.findRequestByIdBst(requestId);
+        if (existingRequest == null) {
+            System.out.println("[Validation Error] Request #" + requestId + " does not exist in the system.");
+            return;
+        }
+
+        if (existingRequest.getStatus() == Status.RESOLVED) {
+            System.out.println("[Notice] Request #" + requestId + " is already RESOLVED. No further updates allowed.");
+            printStatusHistory(existingRequest);
+            return;
+        }
+
+        System.out.print("Enter new Status (QUEUED, ASSIGNED, IN_PROGRESS, RESOLVED, CANCELLED): ");
+        if (!scanner.hasNextLine()) return;
         String rawStatus = scanner.nextLine().trim().toUpperCase();
         Status newStatus;
         try {
@@ -362,18 +335,13 @@ public class ConsoleApp {
         }
 
         System.out.print("Enter status note: ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        if (!scanner.hasNextLine()) return;
         String note = scanner.nextLine().trim();
-        if (note.isEmpty()) {
-            note = "Status updated via console";
-        }
+        if (note.isEmpty()) note = "Status updated via console";
 
         try {
             Request updated = service.updateRequestStatus(requestId, newStatus, note);
-            System.out.println("[Updated] Request #" + updated.getRequestId()
-                    + " is now " + updated.getStatus() + ".");
+            System.out.printf("[Updated] Request #%d is now %s.%n", updated.getRequestId(), updated.getStatus());
             printStatusHistory(updated);
         } catch (IllegalArgumentException e) {
             System.out.println("[Validation Error] " + e.getMessage());
@@ -381,37 +349,43 @@ public class ConsoleApp {
     }
 
     private static void handleServiceReportAndSorts(DispatchService service, Scanner scanner) {
-        System.out.println();
-        System.out.println("--- Service Report & 5-Algorithm Sort Comparison ---");
+        System.out.println("\n--- Service Report & 5-Algorithm Sort Comparison ---");
         System.out.println(" (1) Sort by Priority (Urgency high-to-low, then earliest timestamp)");
         System.out.println(" (2) Sort by Request ID (Ascending)");
         System.out.print("Choose sort order (press Enter for 1): ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
+        if (!scanner.hasNextLine()) return;
+        
         String mode = scanner.nextLine().trim();
-
-        ArrayList<SortResult<Request>> results;
-        if ("2".equals(mode)) {
-            results = service.compareAllSortsById();
-        } else {
-            results = service.compareAllSortsByPriority();
+        int sortChoice = 1;
+        if (!mode.isEmpty()) {
+            try {
+                sortChoice = Integer.parseInt(mode);
+            } catch (NumberFormatException e) {
+                System.out.println("[Invalid Input] Please enter 1 or 2 (or press Enter for 1).");
+                return;
+            }
+            if (sortChoice != 1 && sortChoice != 2) {
+                System.out.println("[Invalid Input] Please enter 1 or 2 (or press Enter for 1).");
+                return;
+            }
         }
 
-        System.out.println();
-        System.out.println("Comparison across 5 identical array copies ("
-                + service.getAllRequests().size() + " requests):");
-        for (int i = 0; i < results.size(); i++) {
-            SortResult<Request> r = results.get(i);
-            System.out.println(" - " + padRight(r.algorithmName, 16)
-                    + " | Time: " + r.elapsedNanos + " ns"
-                    + " | Sorted Verified: " + r.sortedCorrectly);
+        ArrayList<SortResult<Request>> results = (sortChoice == 2) ? 
+                service.compareAllSortsById() : service.compareAllSortsByPriority();
+
+        System.out.printf("%nComparison across 5 identical array copies (%d requests):%n", service.getAllRequests().size());
+        System.out.printf(" %-20s | %-15s | %s%n", "Algorithm", "Time (ns)", "Sorted Verified");
+        System.out.println("----------------------+-----------------+----------------");
+        
+        for (SortResult<Request> r : results) {
+            System.out.printf(" %-20s | %-15d | %b%n", r.algorithmName, r.elapsedNanos, r.sortedCorrectly);
         }
 
         if (!results.isEmpty()) {
             Request[] sortedReport = results.get(results.size() - 1).sortedArray;
-            System.out.println();
-            System.out.println("--- Sorted Service Report ---");
+            System.out.println("\n--- Sorted Service Report ---");
+            System.out.println(REQ_HEADER);
+            System.out.println(REQ_DIVIDER);
             for (int i = 0; i < sortedReport.length; i++) {
                 printRequestLine(i + 1, sortedReport[i]);
             }
@@ -422,9 +396,8 @@ public class ConsoleApp {
         System.out.println();
         try {
             UndoAction undone = service.undoLastAction();
-            System.out.println("[Undo Complete] Reverted " + undone.getActionType()
-                    + " on Request #" + undone.getRequestId()
-                    + " (remaining undo stack size: " + service.getUndoStackSize() + ").");
+            System.out.printf("[Undo Complete] Reverted %s on Request #%d (remaining undo stack size: %d).%n",
+                    undone.getActionType(), undone.getRequestId(), service.getUndoStackSize());
             Request current = service.findRequestByIdBst(undone.getRequestId());
             if (current != null) {
                 printStatusHistory(current);
@@ -434,43 +407,34 @@ public class ConsoleApp {
         }
     }
 
+    private static void handleRunBenchmarks() {
+        System.out.println("\n--- Running Benchmarks (N = 100 / 1,000 / 10,000) ---");
+        BenchmarkRunner.runAllBenchmarks();
+    }
+
     private static void printRequestLine(int position, Request r) {
-        String crewLabel = "Unassigned";
-        if (r.getAssignedCrewId() != null) {
-            crewLabel = r.getAssignedCrewId();
-        }
-        System.out.println(" " + position + ". [#" + r.getRequestId() + "] "
-                + "Urgency " + r.getUrgencyLevel()
-                + " | " + r.getCategory()
-                + " | Zone " + r.getZoneId()
-                + " | Status: " + r.getStatus()
-                + " | Crew: " + crewLabel
-                + " | " + r.getDescription());
+        String crewLabel = (r.getAssignedCrewId() != null) ? r.getAssignedCrewId() : "Unassigned";
+        System.out.printf(" %-3d | #%-5d | %-7d | %-12s | %-4s | %-11s | %-10s | %s%n",
+                position, r.getRequestId(), r.getUrgencyLevel(), r.getCategory(),
+                r.getZoneId(), r.getStatus(), crewLabel, r.getDescription());
     }
 
     private static void printStatusHistory(Request r) {
         MyLinkedList<StatusRecord> history = r.getStatusHistory();
-        System.out.println(" Status History (MyLinkedList, " + history.size() + " entries):");
+        System.out.printf(" Status History (MyLinkedList, %d entries):%n", history.size());
+        System.out.println("   [Idx] Status      | Timestamp  | Note");
+        System.out.println("   ------+-------------+------------+---------------------");
+        
         for (int i = 0; i < history.size(); i++) {
             StatusRecord rec = history.get(i);
-            System.out.println("   [" + (i + 1) + "] " + rec.getStatus()
-                    + " @ " + rec.getTimestamp() + " - " + rec.getNote());
+            System.out.printf("   [%-3d] %-11s | %-10s | %s%n",
+                    (i + 1), rec.getStatus(), rec.getTimestamp(), rec.getNote());
         }
     }
 
     private static String formatSearchHit(Request hit) {
-        if (hit == null) {
-            return "NOT FOUND";
-        }
-        return "FOUND [#" + hit.getRequestId() + " | " + hit.getCategory()
-                + " | Zone " + hit.getZoneId() + " | Status " + hit.getStatus() + "]";
-    }
-
-    private static String padRight(String text, int width) {
-        StringBuilder sb = new StringBuilder(text);
-        while (sb.length() < width) {
-            sb.append(' ');
-        }
-        return sb.toString();
+        if (hit == null) return "NOT FOUND";
+        return String.format("FOUND [#%d | %s | Zone %s | Status %s]",
+                hit.getRequestId(), hit.getCategory(), hit.getZoneId(), hit.getStatus());
     }
 }

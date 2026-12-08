@@ -1,6 +1,6 @@
 package algorithms;
 
-// Timing and verification result for one sorting algorithm run by Sorters.compareAll.
+// Timing and check result for one sort run by Sorters.compareAll
 public class SortResult<T> {
     public String algorithmName;
     public long elapsedNanos;
