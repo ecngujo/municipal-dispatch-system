@@ -154,7 +154,7 @@ All custom structures (`MyLinkedList`, `MyQueue`, `MyStack`, `MyPriorityQueue`, 
 
 ## 5. System Architecture (Class Diagram)
 
-See the full detailed UML diagram with all fields and methods in [docs/class-diagram.md](https://www.google.com/search?q=docs/class-diagram.md).
+See the full detailed UML diagram with all fields and methods in [docs/class-diagram.md](docs/class-diagram.md).
 
 ```
 classDiagram
@@ -201,7 +201,7 @@ classDiagram
 
 ## 6. Big-O Complexity Summary
 
-Full operation-by-operation analysis (best, average, worst time, and auxiliary space) is in [docs/complexity-analysis.md](https://www.google.com/search?q=docs/complexity-analysis.md).
+Full operation-by-operation analysis (best, average, worst time, and auxiliary space) is in [docs/complexity-analysis.md](docs/complexity-analysis.md).
 
 | Component | Key Operations | Average Time | Worst-Case Time | Auxiliary Space | 
 | ----- | ----- | ----- | ----- | ----- | 
@@ -221,7 +221,7 @@ Full operation-by-operation analysis (best, average, worst time, and auxiliary s
 
 ## 7. Benchmark Highlights (`N = 10,000`)
 
-Measured on AMD Ryzen 5 5500U, Windows 11, OpenJDK 25.0.2 LTS. Full tables for `N = 100`, `1,000`, and `10,000` across `RANDOM`, `SORTED`, and `REVERSE_SORTED` inputs are in [docs/benchmark-report.md](https://www.google.com/search?q=docs/benchmark-report.md).
+Measured on AMD Ryzen 5 5500U, Windows 11, OpenJDK 25.0.2 LTS. Full tables for `N = 100`, `1,000`, and `10,000` across `RANDOM`, `SORTED`, and `REVERSE_SORTED` inputs are in [docs/benchmark-report.md](docs/benchmark-report.md).
 
 | Category | `RANDOM` (`N = 10,000`) | `SORTED` (`N = 10,000`) | `REVERSE_SORTED` (`N = 10,000`) | 
 | ----- | ----- | ----- | ----- | 
@@ -241,18 +241,18 @@ Measured on AMD Ryzen 5 5500U, Windows 11, OpenJDK 25.0.2 LTS. Full tables for `
 
 3. **Distance-Only Multi-Stop Order:** `buildRequestRoute` orders stops by road distance without weighting urgency or estimated repair duration.
 
-See all worked counterexamples and proposed improvements in [docs/heuristic-limitations.md](https://www.google.com/search?q=docs/heuristic-limitations.md).
+See all worked counterexamples and proposed improvements in [docs/heuristic-limitations.md](docs/heuristic-limitations.md).
 
 ## 9. Documentation & Contribution Logs
 
-* [UML Class Diagram](https://www.google.com/search?q=docs/class-diagram.md)
+* [UML Class Diagram](docs/class-diagram.md)
 
-* [Big-O Complexity Analysis](https://www.google.com/search?q=docs/complexity-analysis.md)
+* [Big-O Complexity Analysis](docs/complexity-analysis.md)
 
-* [Benchmark Report](https://www.google.com/search?q=docs/benchmark-report.md)
+* [Benchmark Report](docs/benchmark-report.md)
 
-* [Greedy Heuristic Limitations](https://www.google.com/search?q=docs/heuristic-limitations.md)
+* [Greedy Heuristic Limitations](docs/heuristic-limitations.md)
 
-* [Contribution Log — Gabato](https://www.google.com/search?q=docs/contribution-log-gabato.md)
+* [Contribution Log — Gabato](docs/contribution-log-gabato.md)
 
-* [Contribution Log — Ngujo](https://www.google.com/search?q=docs/contribution-log-ngujo.md)
+* [Contribution Log — Ngujo](docs/contribution-log-ngujo.md)
