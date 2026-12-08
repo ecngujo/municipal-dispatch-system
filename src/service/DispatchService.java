@@ -130,6 +130,7 @@ public class DispatchService {
     }
 
     private Request tryDispatchFromUrgentHeap() {
+        // Keep track of skipped urgent requests and put them back after finding a match
         ArrayList<Request> skipped = new ArrayList<Request>();
         Request assignedRequest = null;
 
@@ -151,6 +152,7 @@ public class DispatchService {
     }
 
     private Request tryDispatchFromRoutineQueue() {
+        // Check every routine item once and re-enqueue skipped ones to keep FIFO order
         int count = routineQueue.size();
         Request assignedRequest = null;
 
@@ -170,6 +172,7 @@ public class DispatchService {
     }
 
     private void applyDispatch(Request request, Crew crew) {
+        // Save undo snapshot before changing crew workload or zone
         Status prevStatus = request.getStatus();
         UndoAction undo = UndoAction.forDispatch(request, prevStatus, crew);
         int travelKm = zoneGraph.shortestDistance(crew.getCurrentZoneId(), request.getZoneId());
@@ -214,6 +217,7 @@ public class DispatchService {
             removeFromQueues(target);
         }
 
+        // Free one workload slot when an active request is resolved or cancelled
         boolean wasActiveAssignment = (prevStatus == Status.ASSIGNED || prevStatus == Status.IN_PROGRESS);
         boolean becomesFinished = (newStatus == Status.RESOLVED || newStatus == Status.CANCELLED);
         if (wasActiveAssignment && becomesFinished && assignedCrew != null) {
@@ -237,6 +241,7 @@ public class DispatchService {
             throw new IllegalStateException("No actions to undo.");
         }
 
+        // Pop last action from MyStack and restore the saved request and crew state
         UndoAction action = undoStack.pop();
         String type = action.getActionType();
         Request target = action.getTargetRequest();
@@ -313,6 +318,7 @@ public class DispatchService {
         if (requestId < 0 || requestBst.isEmpty()) {
             return null;
         }
+        // Export sorted list from MyBST first because binary search requires sorted input
         Request[] sorted = toRequestArray(requestBst.inOrder());
         Request probe = makeProbeRequest(requestId);
         int idx = Searchers.binarySearchIterative(sorted, probe, new RequestIdComparator());
@@ -384,6 +390,7 @@ public class DispatchService {
     }
 
     public ArrayList<Request> getPendingUrgentRequests() {
+        // Drain and re-insert items so the urgent heap stays unchanged after viewing
         ArrayList<Request> ordered = new ArrayList<Request>();
         while (!urgentQueue.isEmpty()) {
             ordered.add(urgentQueue.extractTop());
@@ -396,6 +403,7 @@ public class DispatchService {
 
     public ArrayList<Request> getPendingRoutineRequests() {
         ArrayList<Request> ordered = new ArrayList<Request>();
+        // Dequeue and re-enqueue each routine item once to preview FIFO order without changing the queue
         int count = routineQueue.size();
         for (int i = 0; i < count; i++) {
             Request item = routineQueue.dequeue();

@@ -27,6 +27,7 @@ public class BenchmarkRunner {
     };
     public static final long DEFAULT_SEED = 20261208L;
     public static final int SEARCH_QUERY_COUNT = 100;
+    // 16 MB stack size for the worker thread so 10k sorted BST inserts do not crash
     private static final long BST_WORKER_STACK_BYTES = 16777216L;
 
     public static Comparator<Request> getRequestIdComparator() {
@@ -96,6 +97,7 @@ public class BenchmarkRunner {
         }
 
         if (condition.equals(CONDITION_RANDOM)) {
+            // Shuffle backwards with a fixed seed so random datasets stay repeatable
             for (int i = size - 1; i > 0; i--) {
                 int j = random.nextInt(i + 1);
                 Request temp = requests[i];
@@ -125,7 +127,7 @@ public class BenchmarkRunner {
 
         Random random = new Random(seed);
         if (condition.equals(CONDITION_RANDOM)) {
-            // Keep Z0 at index 0 so start zone stays connected at index 0
+            // Keep Z0 at index 0 so BFS and DFS can always start at Z0
             for (int i = zoneCount - 1; i > 1; i--) {
                 int j = 1 + random.nextInt(i);
                 int temp = perm[i];
@@ -135,6 +137,7 @@ public class BenchmarkRunner {
         }
 
         if (condition.equals(CONDITION_REVERSE)) {
+            // Connect zones in reverse order so adjacency lists run from high IDs to low IDs
             for (int i = zoneCount - 1; i >= 0; i--) {
                 if (i + 5 < zoneCount) {
                     int shortcutWeight = ((i + 3) % 9) + 2;
@@ -146,6 +149,7 @@ public class BenchmarkRunner {
                 graph.addRoute("Z" + perm[i], "Z" + perm[i + 1], weight);
             }
         } else {
+            // Connect adjacent zones in one line first, then add shortcut roads every 5 zones
             for (int i = 0; i < zoneCount - 1; i++) {
                 int weight = (i % 9) + 1;
                 if (condition.equals(CONDITION_RANDOM)) {
@@ -175,6 +179,7 @@ public class BenchmarkRunner {
         return Sorters.compareAll(seedArray, comparator);
     }
 
+    // Build 80 existing targets and 20 missing IDs to test both found and missing cases
     private static Request[] buildSearchTargets(Request[] dataset, int queryCount) {
         Request[] targets = new Request[queryCount];
         int n = dataset.length;
@@ -234,6 +239,7 @@ public class BenchmarkRunner {
         long binIterNanos = -1L;
         long binRecNanos = -1L;
 
+        // Binary search requires sorted data, so skip RANDOM and use reverse comparator on REVERSE_SORTED
         if (condition.equals(CONDITION_SORTED) || condition.equals(CONDITION_REVERSE)) {
             Comparator<Request> binaryComparator = ascComparator;
             if (condition.equals(CONDITION_REVERSE)) {
@@ -320,7 +326,7 @@ public class BenchmarkRunner {
             }
         }
 
-        // Dedicated stack avoids StackOverflowError when sorted inserts form a deep BST chain
+        // Runs on a separate thread with more stack memory (16 MB) to prevent StackOverflowError on 10k sorted items
         BstBenchmarkWorker worker = new BstBenchmarkWorker(dataset, queryIds);
         Thread bstThread = new Thread(null, worker, "bst-bench-worker", BST_WORKER_STACK_BYTES);
         bstThread.start();
@@ -364,6 +370,7 @@ public class BenchmarkRunner {
         return String.format("%.3f ms", nanos / 1000000.0);
     }
 
+    // Small Java warm-up run so early timings are not artificially slow
     private static void warmup() {
         Request[] warmRequests = generateRequests(200, CONDITION_RANDOM, DEFAULT_SEED);
         Comparator<Request> asc = getRequestIdComparator();
@@ -465,6 +472,7 @@ class BenchmarkRequestDescIdComparator implements Comparator<Request> {
     }
 }
 
+// Runs the MyBST benchmark inside the larger-stack worker thread
 class BstBenchmarkWorker implements Runnable {
 
     private Request[] dataset;

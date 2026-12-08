@@ -13,6 +13,7 @@ public class MyStack<T> {
         if (item == null) {
             throw new IllegalArgumentException("Element must not be null.");
         }
+        // Link new node above current top so the newest item pops first
         ListNode<T> newNode = new ListNode<T>(item);
         newNode.next = top;
         top = newNode;

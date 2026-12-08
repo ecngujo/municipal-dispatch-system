@@ -50,6 +50,7 @@ public class Searchers {
     }
 
     public static <T> int binarySearchIterative(T[] array, T target, Comparator<T> comparator) {
+        // Check that array is sorted first, then narrow low and high around the middle element
         validateSearchInputs(array, target, comparator);
         if (!isSorted(array, comparator)) {
             throw new IllegalArgumentException("Binary search requires a sorted array");
@@ -74,6 +75,7 @@ public class Searchers {
     }
 
     public static <T> int binarySearchRecursive(T[] array, T target, Comparator<T> comparator) {
+        // Check sorted order first before running the recursive halving helper
         validateSearchInputs(array, target, comparator);
         if (!isSorted(array, comparator)) {
             throw new IllegalArgumentException("Binary search requires a sorted array");

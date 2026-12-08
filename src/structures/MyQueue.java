@@ -41,6 +41,7 @@ public class MyQueue<T> {
         }
         T item = (T) data[front];
         data[front] = null;
+        // Move front forward with wrap-around instead of shifting all remaining elements
         front = (front + 1) % data.length;
         size--;
         return item;
@@ -61,7 +62,7 @@ public class MyQueue<T> {
         return size == 0;
     }
 
-    // Copy elements in FIFO order into a larger array
+    // Copy wrapped elements back into a flat array starting at index 0
     private void resize(int newCapacity) {
         Object[] newData = new Object[newCapacity];
         for (int i = 0; i < size; i++) {

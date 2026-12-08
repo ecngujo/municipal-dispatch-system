@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 
-// Bubble, Selection, Insertion, Merge, and Quick Sort, and a helper that runs all five on identical copies.
+// Bubble, Selection, Insertion, Merge, and Quick Sort, plus a helper to compare all five on separate copies
 public class Sorters {
 
     private static <T> void validateInputs(T[] array, Comparator<T> comparator) {
@@ -44,6 +44,7 @@ public class Sorters {
                     swapped = true;
                 }
             }
+            // Stop early if a full pass makes zero swaps
             if (!swapped) {
                 break;
             }
@@ -112,8 +113,8 @@ public class Sorters {
         int j = mid + 1;
         int k = left;
 
+        // Keep equal elements in original order
         while (i <= mid && j <= right) {
-            // <= keeps equal elements in their original order
             if (comparator.compare(buffer[i], buffer[j]) <= 0) {
                 array[k] = buffer[i];
                 i++;
@@ -157,7 +158,7 @@ public class Sorters {
     }
 
     private static <T> int partition(T[] array, int low, int high, Comparator<T> comparator) {
-        // Median of three: order low, mid, high so the median ends up at mid
+        // Pick median of low, mid, high as pivot so sorted arrays do not degrade Quick Sort
         int mid = low + (high - low) / 2;
         if (comparator.compare(array[low], array[mid]) > 0) {
             swap(array, low, mid);

@@ -103,7 +103,7 @@ public class GreedyDispatcherTest {
         Crew chosenSameScore = GreedyDispatcher.selectBestCrew(req, sameScoreCrews, g);
         checkCrew("equal score tie breaks by shorter distance C03", chosenSameScore, "C03");
 
-        // Equal distance and equal workload tie-break deterministically by crewId regardless of list order
+        // Equal distance and equal workload tie-break consistently by crewId regardless of list order
         ArrayList<Crew> tieForward = new ArrayList<Crew>();
         tieForward.add(makeCrew("C09", ServiceCategory.ELECTRICAL, "Z2", true, 1));
         tieForward.add(makeCrew("C02", ServiceCategory.ELECTRICAL, "Z2", true, 1));
@@ -209,7 +209,7 @@ public class GreedyDispatcherTest {
         checkOrder("buildGreedyRoute does not mutate targets list",
                 targets, new String[]{"Z5", "Z4", "Z2"});
 
-        // Equal distance tie-break in route picks lexicographically smaller zoneId
+        // Equal distance tie-break in route picks smaller zoneId alphabetically
         Graph tieGraph = makeGraph(false, new String[]{"Z1", "Z2", "Z3"});
         tieGraph.addRoute("Z1", "Z2", 4);
         tieGraph.addRoute("Z1", "Z3", 4);
@@ -341,7 +341,7 @@ public class GreedyDispatcherTest {
         checkOrder("buildRequestRoute empty request list",
                 GreedyDispatcher.buildRequestRoute("Z1", emptyRequests, g), new String[]{"Z1"});
 
-        // Duplicate stops and target matching startZoneId are deduplicated
+        // Duplicate stops and target matching startZoneId are removed once
         ArrayList<String> dupTargets = new ArrayList<String>();
         dupTargets.add("Z1");
         dupTargets.add("Z2");

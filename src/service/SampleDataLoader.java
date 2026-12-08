@@ -137,6 +137,7 @@ public class SampleDataLoader {
         for (int i = 0; i < requests.size(); i++) {
             service.submitRequest(requests.get(i));
         }
+        // Clear startup loading actions so undo only reverts user actions after launch
         service.clearUndoHistory();
     }
 

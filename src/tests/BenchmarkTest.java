@@ -54,6 +54,7 @@ public class BenchmarkTest {
         checkTrue("generateRequests RANDOM not sorted (expects false)", !isStrictlyAscending(randomA));
     }
 
+    // Verify all 5 sorts work on separate clones and leave the original seed array untouched
     static void testSortsDoNotMutateSeedArray() {
         for (int c = 0; c < BenchmarkRunner.CONDITIONS.length; c++) {
             String condition = BenchmarkRunner.CONDITIONS[c];
@@ -146,6 +147,7 @@ public class BenchmarkTest {
         }
     }
 
+    // Capture printed output temporarily so the test log stays clean while verifying all 4 sections
     static void testRunBenchmarksForSizesClean() {
         PrintStream originalOut = System.out;
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -212,6 +214,7 @@ public class BenchmarkTest {
         checkTrue("boundary N=2 all 5 sorted copies are [1, 2] (expects true)", allAsc);
     }
 
+    // Sorted IDs create a one-sided BST chain, so verify the larger-stack thread avoids overflow
     static void testSkewedSortedBstBenchmark() {
         Request[] sorted1500 = BenchmarkRunner.generateRequests(1500, BenchmarkRunner.CONDITION_SORTED, BenchmarkRunner.DEFAULT_SEED);
         long[] sortedTimes = BenchmarkRunner.benchmarkCustomStructures(sorted1500);

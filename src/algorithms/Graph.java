@@ -15,7 +15,7 @@ public class Graph {
     // For each zone index, the list of edge weights (same order as neighborIndexes)
     private ArrayList<ArrayList<Integer>> neighborWeights;
 
-    // true = edges go only one way; false = edges go both ways
+    // true means one-way routes and false means two-way routes
     private boolean directed;
 
     public Graph() {
@@ -103,10 +103,12 @@ public class Graph {
         boolean[] visited = new boolean[n];
         ArrayList<String> order = new ArrayList<>();
 
+        // Simple array queue using head and tail indexes instead of java.util.Queue
         int[] queue = new int[n];
         int head = 0;
         int tail = 0;
 
+        // Mark visited before queuing so the same zone is not added twice
         visited[start] = true;
         queue[tail] = start;
         tail++;
@@ -137,22 +139,24 @@ public class Graph {
 	    boolean[] visited = new boolean[n];
 	    ArrayList<String> order = new ArrayList<>();
 
+	    // Simple array stack instead of java.util.Stack
 	    int[] stack = new int[n];
 	    int top = -1;
 
-	    visited[start] = true;   // mark at PUSH time (see note below)
+	    // Mark visited when pushing to avoid duplicates in cyclic graphs
+	    visited[start] = true;
 	    stack[++top] = start;
 
 	    while (top >= 0) {
 	        int current = stack[top--];
 	        order.add(zoneNames.get(current));
 
-	        // Push neighbors in REVERSE so they pop in insertion order
+	        // Push neighbors backwards so the first neighbor pops off the stack first
 	        ArrayList<Integer> nbrs = neighborIndexes.get(current);
 	        for (int i = nbrs.size() - 1; i >= 0; i--) {
 	            int next = nbrs.get(i);
 	            if (!visited[next]) {
-	                visited[next] = true;   // mark before push
+	                visited[next] = true;
 	                stack[++top] = next;
 	            }
 	        }
@@ -167,14 +171,14 @@ public class Graph {
 	    if (to   == -1) throw new IllegalArgumentException("Unknown zone: " + toZoneId);
 	    if (from == to) return 0;
 
+	    // Set every distance to max value except the starting zone at 0
 	    int n = zoneNames.size();
 	    int INF = Integer.MAX_VALUE;
 	    int[] distance = new int[n];
 	    for (int i = 0; i < n; i++) distance[i] = INF;
 	    distance[from] = 0;
 
-	    // --- Java PriorityQueue with Comparator ---
-	    // Stores {zoneIndex, currentDistance}; orders by currentDistance ascending.
+	    // Min-heap holds (zoneIndex, distanceSoFar) and pops the shortest distance next
 	    PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(pair -> pair[1]));
 	    pq.add(new int[]{from, 0});
 
@@ -183,12 +187,13 @@ public class Graph {
 	        int zone = current[0];
 	        int dist = current[1];
 
-	        // Skip stale entries
+	        // Skip outdated heap entry if a shorter path was already recorded
 	        if (dist > distance[zone]) continue;
 
-	        // Early exit when we pop the target with its final distance
+	        // Stop right away once the target zone is popped with its shortest distance
 	        if (zone == to) return dist;
 
+	        // Check neighbors to see if going through this zone gives a shorter path
 	        ArrayList<Integer> nbrs = neighborIndexes.get(zone);
 	        ArrayList<Integer> weights = neighborWeights.get(zone);
 	        for (int i = 0; i < nbrs.size(); i++) {

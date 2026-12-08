@@ -91,7 +91,7 @@ public class MyPriorityQueueTest {
         check(emptyHeap.extractTop().getRequestId() == 1 && emptyHeap.isEmpty(),
                 "Extract sole element (expects ID 1, isEmpty true)");
 
-        // Dynamic resize past initialCapacity = 2 across multiple doublings
+        // Insert 20 items into a capacity-2 heap to test resizing
         MyPriorityQueue<Request> smallHeap = new MyPriorityQueue<Request>(2, new RequestPriorityComparator());
         for (int i = 20; i >= 1; i--) {
             int urgency;

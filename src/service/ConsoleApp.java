@@ -42,6 +42,7 @@ public class ConsoleApp {
                 continue;
             }
 
+            // Guard against non-numeric menu input so invalid text returns cleanly to the menu
             int choice;
             try {
                 choice = Integer.parseInt(rawChoice);
@@ -393,6 +394,7 @@ public class ConsoleApp {
         if (!scanner.hasNextLine()) {
             return;
         }
+        // Guard sort menu input so only empty Enter, 1, or 2 is accepted
         String mode = scanner.nextLine().trim();
         int sortChoice = 1;
         if (!mode.isEmpty()) {

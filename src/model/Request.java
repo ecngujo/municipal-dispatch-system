@@ -42,6 +42,7 @@ public class Request {
         this.status = Status.SUBMITTED;
         this.createdAt = createdAt;
         this.assignedCrewId = null;
+        // Log initial SUBMITTED entry in custom MyLinkedList history
         this.statusHistory = new MyLinkedList<StatusRecord>();
         this.statusHistory.addLast(new StatusRecord(Status.SUBMITTED, createdAt, "Request submitted"));
     }

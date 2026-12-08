@@ -23,6 +23,7 @@ public class GreedyDispatcher {
         if (workloadWeight < 0) {
             throw new IllegalArgumentException("Workload weight cannot be negative");
         }
+        // Lower score wins by combining travel distance with active crew workload
         return distance + (activeWorkload * workloadWeight);
     }
 
@@ -65,6 +66,7 @@ public class GreedyDispatcher {
 
         for (int i = 0; i < crews.size(); i++) {
             Crew candidate = crews.get(i);
+            // Skip crews that are busy, have the wrong specialty, or cannot reach the zone
             if (!candidate.isAvailable()) {
                 continue;
             }
@@ -101,6 +103,7 @@ public class GreedyDispatcher {
             Crew currentBest,
             int bestScore,
             int bestDistance) {
+        // Break ties by lower score, shorter distance, lower workload, then crewId
         if (candidateScore != bestScore) {
             return candidateScore < bestScore;
         }
@@ -113,6 +116,7 @@ public class GreedyDispatcher {
         return compareCrewIds(candidate.getCrewId(), currentBest.getCrewId()) < 0;
     }
 
+    // Compare crew IDs naturally by prefix text first and trailing number second so C2 beats C10
     public static int compareCrewIds(String firstId, String secondId) {
         if (firstId == null || secondId == null) {
             throw new IllegalArgumentException("Crew IDs cannot be null");
@@ -130,6 +134,7 @@ public class GreedyDispatcher {
             return prefixCmp;
         }
 
+        // Remove leading zeros and compare digit lengths first so numeric value orders properly
         if (firstDigitIndex < trimmedFirst.length() && secondDigitIndex < trimmedSecond.length()) {
             String firstDigits = stripLeadingZeros(trimmedFirst.substring(firstDigitIndex));
             String secondDigits = stripLeadingZeros(trimmedSecond.substring(secondDigitIndex));
@@ -199,6 +204,7 @@ public class GreedyDispatcher {
         route.add(trimmedStart);
         String currentZone = trimmedStart;
 
+        // Repeatedly pick the closest reachable stop from currentZone and stop if none are reachable
         while (!remaining.isEmpty()) {
             int bestIndex = -1;
             int bestDistance = 0;
