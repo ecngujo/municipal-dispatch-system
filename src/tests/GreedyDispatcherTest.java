@@ -117,6 +117,30 @@ public class GreedyDispatcherTest {
         tieReverse.add(makeCrew("C09", ServiceCategory.ELECTRICAL, "Z2", true, 1));
         checkCrew("tie break order independent of input list order",
                 GreedyDispatcher.selectBestCrew(req, tieReverse, g), "C02");
+
+        // Equal non-zero distance across different zones breaks ties consistently by crewId
+        Graph eqDistGraph = makeGraph(false, new String[]{"Z1", "Z2", "Z3"});
+        eqDistGraph.addRoute("Z1", "Z2", 3);
+        eqDistGraph.addRoute("Z1", "Z3", 3);
+
+        ArrayList<Crew> multiZoneA = new ArrayList<Crew>();
+        multiZoneA.add(makeCrew("C07", ServiceCategory.ELECTRICAL, "Z3", true, 2));
+        multiZoneA.add(makeCrew("C03", ServiceCategory.ELECTRICAL, "Z2", true, 2));
+        checkCrew("equal distance across Z2 and Z3 breaks tie by crewId ascending",
+                GreedyDispatcher.selectBestCrew(req, multiZoneA, eqDistGraph), "C03");
+
+        ArrayList<Crew> multiZoneB = new ArrayList<Crew>();
+        multiZoneB.add(makeCrew("C03", ServiceCategory.ELECTRICAL, "Z2", true, 2));
+        multiZoneB.add(makeCrew("C07", ServiceCategory.ELECTRICAL, "Z3", true, 2));
+        checkCrew("equal distance across Z2 and Z3 independent of list order",
+                GreedyDispatcher.selectBestCrew(req, multiZoneB, eqDistGraph), "C03");
+
+        // Unpadded numeric crewIds break ties numerically (C2 before C10)
+        ArrayList<Crew> unpaddedIds = new ArrayList<Crew>();
+        unpaddedIds.add(makeCrew("C10", ServiceCategory.ELECTRICAL, "Z2", true, 1));
+        unpaddedIds.add(makeCrew("C2", ServiceCategory.ELECTRICAL, "Z3", true, 1));
+        checkCrew("equal distance and workload prefers C2 over C10",
+                GreedyDispatcher.selectBestCrew(req, unpaddedIds, eqDistGraph), "C2");
     }
 
     static void testCategoryMismatch() {
@@ -221,6 +245,28 @@ public class GreedyDispatcherTest {
         // C01 has dist 3 + load 0 = 3, C02 and C05 have dist 0 + load 1 = 1, tie broken by C02
         Crew chosen = GreedyDispatcher.selectBestCrew(req, crews, g);
         checkCrew("same-zone crew at distance 0 beats farther idle crew", chosen, "C02");
+
+        // Three same-zone crews at distance 0 break ties identically across input permutations
+        String[][] orders = new String[][]{
+            {"C08", "C05", "C02"},
+            {"C05", "C02", "C08"},
+            {"C02", "C08", "C05"}
+        };
+        for (int p = 0; p < orders.length; p++) {
+            ArrayList<Crew> permuted = new ArrayList<Crew>();
+            for (int k = 0; k < orders[p].length; k++) {
+                permuted.add(makeCrew(orders[p][k], ServiceCategory.WATER, "Z2", true, 1));
+            }
+            checkCrew("distance 0 tie-break permutation " + (p + 1),
+                    GreedyDispatcher.selectBestCrew(req, permuted, g), "C02");
+        }
+
+        // Mixed-case crewIds at distance 0 break ties consistently ignoring letter case
+        ArrayList<Crew> mixedCase = new ArrayList<Crew>();
+        mixedCase.add(makeCrew("C02", ServiceCategory.WATER, "Z2", true, 0));
+        mixedCase.add(makeCrew("c01", ServiceCategory.WATER, "Z2", true, 0));
+        checkCrew("distance 0 mixed-case tie-break selects c01 over C02",
+                GreedyDispatcher.selectBestCrew(req, mixedCase, g), "c01");
     }
 
     static void testUnreachableZoneInDisconnectedAndDirectedGraph() {

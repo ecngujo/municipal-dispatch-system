@@ -53,6 +53,11 @@ public class TestRunner {
         GreedyDispatcherTest.main(emptyArgs);
         recordSuiteResult("GreedyDispatcherTest", GreedyDispatcherTest.passed, GreedyDispatcherTest.failed);
 
+        BenchmarkTest.passed = 0;
+        BenchmarkTest.failed = 0;
+        BenchmarkTest.main(emptyArgs);
+        recordSuiteResult("BenchmarkTest", BenchmarkTest.passed, BenchmarkTest.failed);
+
         // End-to-End Integration Suite
         DispatchServiceTest.passed = 0;
         DispatchServiceTest.failed = 0;

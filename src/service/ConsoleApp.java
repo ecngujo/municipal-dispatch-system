@@ -1,5 +1,6 @@
 package service;
 
+import algorithms.BenchmarkRunner;
 import algorithms.Graph;
 import algorithms.GreedyDispatcher;
 import algorithms.SortResult;
@@ -70,6 +71,8 @@ public class ConsoleApp {
                 handleServiceReportAndSorts(service, scanner);
             } else if (choice == 9) {
                 handleUndo(service);
+            } else if (choice == 10) {
+                handleRunBenchmarks();
             } else {
                 System.out.println("[Invalid Choice] Please choose an option from the menu.");
             }
@@ -102,6 +105,7 @@ public class ConsoleApp {
         System.out.println(" (7) Update Request Status & View MyLinkedList History");
         System.out.println(" (8) Service Report & Compare All 5 Sorting Algorithms");
         System.out.println(" (9) Undo Last Action (MyStack depth: " + service.getUndoStackSize() + ")");
+        System.out.println(" (10) Run Benchmarks (100 / 1,000 / 10,000)");
         System.out.println(" (0) Exit");
         System.out.print("Select option: ");
     }
@@ -390,9 +394,22 @@ public class ConsoleApp {
             return;
         }
         String mode = scanner.nextLine().trim();
+        int sortChoice = 1;
+        if (!mode.isEmpty()) {
+            try {
+                sortChoice = Integer.parseInt(mode);
+            } catch (NumberFormatException e) {
+                System.out.println("[Invalid Input] Please enter 1 or 2 (or press Enter for 1).");
+                return;
+            }
+            if (sortChoice != 1 && sortChoice != 2) {
+                System.out.println("[Invalid Input] Please enter 1 or 2 (or press Enter for 1).");
+                return;
+            }
+        }
 
         ArrayList<SortResult<Request>> results;
-        if ("2".equals(mode)) {
+        if (sortChoice == 2) {
             results = service.compareAllSortsById();
         } else {
             results = service.compareAllSortsByPriority();
@@ -432,6 +449,12 @@ public class ConsoleApp {
         } catch (IllegalStateException e) {
             System.out.println("[Undo Notice] " + e.getMessage());
         }
+    }
+
+    private static void handleRunBenchmarks() {
+        System.out.println();
+        System.out.println("--- Running Benchmarks (N = 100 / 1,000 / 10,000) ---");
+        BenchmarkRunner.runAllBenchmarks();
     }
 
     private static void printRequestLine(int position, Request r) {
