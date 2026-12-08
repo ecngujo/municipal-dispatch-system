@@ -14,7 +14,7 @@
 
 ## 2. Test Conditions and What Was Measured
 
-All timings were collected using `System.nanoTime()` in [`BenchmarkRunner`](../src/algorithms/BenchmarkRunner.java) after running a small warmup pass of `200` items so the Java virtual machine warms up before real measurements start.
+All timings were collected using `System.nanoTime()` in [`BenchmarkRunner`](../src/algorithms/BenchmarkRunner.java) after running a small Java warm-up pass of `200` items so early timings are not artificially slow.
 
 ### Input Sizes and Orders
 - **Input Sizes:** `100`, `1,000`, and `10,000` records (or zones for graph tests).
@@ -30,7 +30,7 @@ All timings were collected using `System.nanoTime()` in [`BenchmarkRunner`](../s
   - `MyQueue`: Enqueues `N` items and dequeues all `N` items.
   - `MyStack`: Pushes `N` items and pops all `N` items.
   - `MyPriorityQueue`: Inserts `N` items and removes all `N` items with `extractTop` using `RequestPriorityComparator`.
-  - `MyBST`: Inserts `N` items, searches for `100` request IDs, and runs one full `inOrder()` traversal. For large sorted and reverse-sorted inputs where the tree forms one long chain, this runs on a thread with a `16 MB` stack so `10,000` recursive calls do not crash with `StackOverflowError`.
+  - `MyBST`: Inserts `N` items, searches for `100` request IDs, and runs one full `inOrder()` traversal. For large sorted and reverse-sorted inputs where the tree forms a one-sided chain, this runs on a separate thread with `16 MB` of stack memory so deep recursion does not crash with `StackOverflowError`.
 - **Graph Traversals (`benchmarkGraphTraversals`):** Builds a connected undirected `Graph` with `V = N` zones (`Z0` through `Z{N-1}`) connected in a line plus extra routes every 5 zones (`E` is about `1.2 * V` edges), then times `bfs("Z0")` and `dfs("Z0")`.
 
 ---
@@ -115,7 +115,7 @@ All `45` sorting runs passed the `isSorted` verification check (`verified=true`)
 | :--- | :--- | :--- | :--- | :--- |
 | **Sequential Search** | `O(n)` | `O(n)` | `O(1)` space | Checks items one by one; stops early as soon as a match is found |
 | **Binary Search Iterative** | `O(log n)` search (`O(n)` with `isSorted`) | `O(log n)` search (`O(n)` with `isSorted`) | `O(1)` space | Core loop uses `O(1)` space; `Searchers` runs `isSorted()` first (`O(n)`) to block unsorted arrays |
-| **Binary Search Recursive** | `O(log n)` search (`O(n)` with `isSorted`) | `O(log n)` search (`O(n)` with `isSorted`) | `O(log n)` space | Uses `O(log n)` call-stack space for recursion plus the `isSorted()` check |
+| **Binary Search Recursive** | `O(log n)` search (`O(n)` with `isSorted`) | `O(log n)` search (`O(n)` with `isSorted`) | `O(log n)` space | Uses `O(log n)` stack space for recursion plus the `isSorted()` check |
 
 ### 4.3 Custom Data Structures
 
@@ -138,18 +138,18 @@ All `45` sorting runs passed the `isSorted` verification check (`verified=true`)
 
 ### Key Growth Takeaways
 - **Sorts at `10,000`:** On `RANDOM` and `REVERSE_SORTED`, `Bubble`, `Selection`, and `Insertion Sort` grew to `100–223 ms` (`O(n^2)`), while `Merge Sort` (`3.07–6.50 ms`) and `Quick Sort` (`0.40–1.15 ms`) stayed fast (`O(n log n)`). On `SORTED` at `10,000`, `Bubble` (`0.066 ms`) and `Insertion` (`0.278 ms`) dropped straight to linear `O(n)` time.
-- **Queues/Stack/List vs. Heap vs. BST:** `MyLinkedList`, `MyQueue`, and `MyStack` scaled linearly and stayed under `2.0 ms` at `10,000` items. `MyPriorityQueue` grew smoothly at `O(n log n)` (`2.12–6.98 ms` at `10,000`). `MyBST` stayed fast on `RANDOM` (`10.212 ms`) but turned quadratic on `SORTED` and `REVERSE_SORTED`.
-- **Graph `BFS` and `DFS`:** Both grew linearly (`~10x` from `1,000` to `10,000` zones) and finished in `1.97–6.96 ms` at `10,000` zones.
+- **Queues/Stack/List vs. Heap vs. BST:** `MyLinkedList`, `MyQueue`, and `MyStack` grew at a steady `O(n)` rate and stayed under `2.0 ms` at `10,000` items. `MyPriorityQueue` grew smoothly at `O(n log n)` (`2.12–6.98 ms` at `10,000`). `MyBST` stayed fast on `RANDOM` (`10.212 ms`) but slowed down to `O(n^2)` on `SORTED` and `REVERSE_SORTED`.
+- **Graph `BFS` and `DFS`:** Both grew at a steady `O(V + E)` rate (`~10x` from `1,000` to `10,000` zones) and finished in `1.97–6.96 ms` at `10,000` zones.
 
 ---
 
 ## 5. Explaining Unusual Results (Defense Notes)
 
 ### 5.1 Why Binary Search Was Slower Than Sequential Search at `N = 10,000`
-At `N = 10,000` on `SORTED` data, `Sequential Search` finished `100` lookups in `0.513 ms`, while `Binary Search Iterative` took `34.183 ms` and `Binary Search Recursive` took `4.619 ms`. Even though binary search itself only takes at most `14` steps (`O(log n)`) on `10,000` items, our [`Searchers`](../src/algorithms/Searchers.java) class enforces the safety rule that binary search must reject unsorted arrays. Every single call to `binarySearchIterative` and `binarySearchRecursive` first runs `isSorted()`, which scans up to all `10,000` items (`O(n)` time). Across `100` separate calls, `isSorted()` ran `100` full passes (`1,000,000` comparisons), whereas `Sequential Search` stops as soon as it finds a match (usually halfway through the array). In addition, `binarySearchIterative` ran first at `N = 10,000` before the Java virtual machine finished optimizing the loop (`34.183 ms`), and by the `REVERSE_SORTED` run right afterward, the exact same iterative method dropped to `2.001 ms`. On `RANDOM` arrays, both binary search columns show `N/A (unsorted)` because calling binary search on unsorted data throws `IllegalArgumentException`.
+At `N = 10,000` on `SORTED` data, `Sequential Search` finished `100` lookups in `0.513 ms`, while `Binary Search Iterative` took `34.183 ms` and `Binary Search Recursive` took `4.619 ms`. Even though binary search itself only takes at most `14` steps (`O(log n)`) on `10,000` items, our [`Searchers`](../src/algorithms/Searchers.java) class enforces the safety rule that binary search must reject unsorted arrays. Every single call to `binarySearchIterative` and `binarySearchRecursive` first runs `isSorted()`, which scans up to all `10,000` items (`O(n)` time). Across `100` separate calls, `isSorted()` ran `100` full passes (`1,000,000` comparisons), whereas `Sequential Search` stops as soon as it finds a match (usually halfway through the array). In addition, `binarySearchIterative` ran first at `N = 10,000` during Java warm-up (`34.183 ms`), and by the `REVERSE_SORTED` run right afterward, the exact same iterative method dropped to `2.001 ms`. On `RANDOM` arrays, both binary search columns show `N/A (unsorted)` because calling binary search on unsorted data throws `IllegalArgumentException`.
 
 ### 5.2 Why `MyBST` Jumped from `10.212 ms` to `172–246 ms` on `SORTED` and `REVERSE_SORTED`
-At `N = 10,000`, `MyBST` finished in `10.212 ms` on `RANDOM` IDs, but jumped to `172.607 ms` on `SORTED` and `246.343 ms` on `REVERSE_SORTED`. That happens because `MyBST` is a standard binary search tree without automatic rebalancing. Random IDs branch evenly left and right, keeping tree height close to `log n` (`O(log n)` per operation). Sorted IDs attach every new node to the right child only (and reverse-sorted IDs to the left child only), turning the tree into a one-sided chain (like a linked list) of height `n - 1`. Each insert and search then walks down `O(n)` nodes, making `N` inserts take `O(n^2)` total time.
+At `N = 10,000`, `MyBST` finished in `10.212 ms` on `RANDOM` IDs, but jumped to `172.607 ms` on `SORTED` and `246.343 ms` on `REVERSE_SORTED`. That happens because `MyBST` does not rebalance itself. Random IDs branch evenly left and right, keeping tree height close to `log n` (`O(log n)` per operation). Sorted IDs attach every new node to the right child only (and reverse-sorted IDs to the left child only), turning the tree into a one-sided chain (like a linked list) of height `n - 1`. Each insert and search then walks down `O(n)` nodes, making `N` inserts take `O(n^2)` total time.
 
 ### 5.3 Why `RANDOM` Was Slightly Slower Than `SORTED` / `REVERSE_SORTED` on Linear Structures and `Graph`
-On `MyLinkedList`, `MyQueue`, `MyStack`, `MyPriorityQueue`, and `Graph` at `N = 10,000`, the `RANDOM` row (for example `MyPriorityQueue` at `6.975 ms` vs. `2.122 ms` `SORTED`, or `Graph.bfs` at `6.959 ms` vs. `3.021 ms` `SORTED`) is a bit higher for two simple reasons. First, `RANDOM` always runs first at each size, so the Java virtual machine is still optimizing those methods during `RANDOM` before `SORTED` and `REVERSE_SORTED` run. Second, random urgency levels and shuffled zone connections cause more heap swaps in `MyPriorityQueue` and scattered memory reads in `Graph` compared to sequential order.
+On `MyLinkedList`, `MyQueue`, `MyStack`, `MyPriorityQueue`, and `Graph` at `N = 10,000`, the `RANDOM` row (for example `MyPriorityQueue` at `6.975 ms` vs. `2.122 ms` `SORTED`, or `Graph.bfs` at `6.959 ms` vs. `3.021 ms` `SORTED`) is a bit higher for two simple reasons. First, `RANDOM` always runs first at each size during Java warm-up before `SORTED` and `REVERSE_SORTED` run. Second, random urgency levels and shuffled zone connections cause more heap swaps in `MyPriorityQueue` and scattered memory reads in `Graph` compared to sequential order.
