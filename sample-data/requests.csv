@@ -1,0 +1,21 @@
+requestId,description,category,zoneId,urgencyLevel,createdAt
+1001,Ruptured arterial water main flooding intersection,WATER,Z07,5,1701990010
+1002,Faded crosswalk markings near elementary school,ROAD,Z04,2,1701990020
+1003,Sparking high-voltage transformer near clinic,ELECTRICAL,Z06,5,1701990030
+1004,Overflowing public waste bins along market row,SANITATION,Z10,2,1701990040
+1005,Fallen mahogany branch blocking park walkway,PARKS,Z09,3,1701990050
+1006,Deep sinkhole forming on harbor cargo lane,ROAD,Z02,5,1701990060
+1007,Low water pressure across apartment complex,WATER,Z08,3,1701990070
+1008,Traffic signal outage at commercial crossroads,ELECTRICAL,Z05,4,1701990080
+1009,Missed commercial dumpster collection,SANITATION,Z03,1,1701990090
+1010,Broken playground swing chain at public plaza,PARKS,Z04,2,1701990100
+1011,Hospital backup water valve leak,WATER,Z06,4,1701990110
+1012,Collapsed storm drain grate on main avenue,ROAD,Z01,4,1701990120
+1013,Flickering streetlight row on campus perimeter,ELECTRICAL,Z08,2,1701990130
+1014,Illegal roadside debris pile near warehouse,SANITATION,Z03,3,1701990140
+1015,Damaged irrigation sprinkler flooding lawn,PARKS,Z01,2,1701990150
+1016,Hydrant sheared off by delivery truck,WATER,Z05,5,1701990160
+1017,Pothole cluster slowing commuter buses,ROAD,Z10,3,1701990170
+1018,Exposed junction box cover after storm,ELECTRICAL,Z02,4,1701990180
+1019,Clogged market gutter causing foul odor,SANITATION,Z10,4,1701990190
+1020,Leaning lamp post beside botanical fountain,PARKS,Z09,1,1701990200

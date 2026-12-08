@@ -1,0 +1,9 @@
+crewId,name,specialty,currentZoneId,available,activeWorkload
+C01,Aqua Emergency Unit 1,WATER,Z02,true,0
+C02,Aqua Pipe Team 2,WATER,Z06,true,1
+C03,Asphalt Rapid Squad 1,ROAD,Z01,true,0
+C04,Highway Repair Crew 2,ROAD,Z08,true,2
+C05,Grid Line Responders 1,ELECTRICAL,Z05,true,1
+C06,Substation Tech Unit 2,ELECTRICAL,Z03,false,3
+C07,Clean Streets Crew 1,SANITATION,Z10,true,0
+C08,Arbor and Parks Team 1,PARKS,Z09,true,1
