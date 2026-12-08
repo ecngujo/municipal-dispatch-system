@@ -114,8 +114,18 @@ public class DispatchServiceTest {
         // Undo IN_PROGRESS back to ASSIGNED
         service.undoLastAction();
 
-        // Undo Routine 101 DISPATCH, Urgent 103 DISPATCH, and Urgent 102 DISPATCH
-        service.undoLastAction();
+        // Undo Routine 101 DISPATCH specifically returns it to routineQueue (not urgentQueue)
+        Crew roadCrew = service.findCrewById("CR1");
+        UndoAction undoRoutineDispatch = service.undoLastAction();
+        check(UndoAction.DISPATCH.equals(undoRoutineDispatch.getActionType())
+                && routineRoad.getStatus() == Status.QUEUED
+                && routineRoad.getAssignedCrewId() == null
+                && roadCrew.getActiveWorkload() == 1
+                && service.getRoutineQueueSize() == 1
+                && service.getUrgentQueueSize() == 0,
+                "Undo routine DISPATCH puts Req 101 back into routineQueue only (expects 0 urgent, 1 routine)");
+
+        // Undo Urgent 103 DISPATCH and Urgent 102 DISPATCH
         service.undoLastAction();
         UndoAction undoWaterDispatch = service.undoLastAction();
         check(UndoAction.DISPATCH.equals(undoWaterDispatch.getActionType())
@@ -125,7 +135,7 @@ public class DispatchServiceTest {
                 && "Z02".equals(waterCrew.getCurrentZoneId())
                 && service.getUrgentQueueSize() == 2
                 && service.getRoutineQueueSize() == 1,
-                "Undo DISPATCH restores crew zone/workload and re-queues requests (expects 2 urgent, 1 routine)");
+                "Undo urgent DISPATCH restores crew zone/workload and re-queues requests (expects 2 urgent, 1 routine)");
 
         // Undo SUBMIT of Req 103 removes it from BST and urgent queue
         UndoAction undoSubmit = service.undoLastAction();
@@ -154,6 +164,44 @@ public class DispatchServiceTest {
                 && emptyService.getUrgentQueueSize() == 1
                 && emptyService.findRequestByIdBst(501).getStatus() == Status.QUEUED,
                 "Skip unmatched specialty in heap without losing it (expects 502 dispatched, 501 still queued)");
+
+        // Undo DISPATCH when crew hits MAX_CREW_WORKLOAD restores workload, availability, zone, and urgentQueue
+        DispatchService capService = new DispatchService();
+        capService.addZone(new Zone("Z01", "Central", 5));
+        capService.addZone(new Zone("Z02", "Harbor", 4));
+        capService.addRoute("Z01", "Z02", 3);
+        Crew nearCapCrew = new Crew("CE1", "Electric Alpha", ServiceCategory.ELECTRICAL, "Z01", true,
+                DispatchService.MAX_CREW_WORKLOAD - 1);
+        capService.addCrew(nearCapCrew);
+        capService.clearUndoHistory();
+
+        Request urgentPower = new Request(601, "Transformer spark", ServiceCategory.ELECTRICAL, "Z02", 5, 100L);
+        capService.submitRequest(urgentPower);
+        Request dispatchedCap = capService.dispatchNext();
+        check(dispatchedCap != null
+                && dispatchedCap.getRequestId() == 601
+                && nearCapCrew.getActiveWorkload() == DispatchService.MAX_CREW_WORKLOAD
+                && !nearCapCrew.isAvailable()
+                && "Z02".equals(nearCapCrew.getCurrentZoneId())
+                && capService.getUrgentQueueSize() == 0,
+                "Dispatch at MAX_CREW_WORKLOAD marks crew unavailable (expects workload 3, available false)");
+
+        UndoAction undoCapDispatch = capService.undoLastAction();
+        check(UndoAction.DISPATCH.equals(undoCapDispatch.getActionType())
+                && urgentPower.getStatus() == Status.QUEUED
+                && urgentPower.getAssignedCrewId() == null
+                && nearCapCrew.getActiveWorkload() == DispatchService.MAX_CREW_WORKLOAD - 1
+                && nearCapCrew.isAvailable()
+                && "Z01".equals(nearCapCrew.getCurrentZoneId())
+                && capService.getUrgentQueueSize() == 1
+                && capService.getRoutineQueueSize() == 0,
+                "Undo MAX_CREW_WORKLOAD DISPATCH restores crew availability, workload, zone, and urgentQueue");
+
+        Request redispatched = capService.dispatchNext();
+        check(redispatched != null
+                && redispatched.getRequestId() == 601
+                && "CE1".equals(redispatched.getAssignedCrewId()),
+                "Re-dispatch after undo succeeds with restored crew CE1 (expects Req 601 assigned to CE1)");
 
         // Duplicate requestId stored safely in MyBST through DispatchService
         Request dupe501 = new Request(501, "Duplicate ID submission", ServiceCategory.WATER, "Z01", 3, 30L);
