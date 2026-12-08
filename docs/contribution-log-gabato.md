@@ -32,8 +32,8 @@
 | `09a6809`   | `2026-12-08` | `Add CSV sample datasets and SampleDataLoader with validation (Closes #21)`                          |
 | `f91b561`   | `2026-12-08` | `Implement DispatchService integrating custom structures and algorithms (Refs #22)`                  |
 | `a66e557`   | `2026-12-08` | `Add menu-driven ConsoleApp, DispatchServiceTest, and master TestRunner (Closes #22)`                |
-| `...`       | `2026-12-08` | `Add UML class diagram and Big-O time and space complexity doc (Refs #25)`                           |
-| `...`       | `2026-12-08` | `Add DISPATCH undo workload/availability tests, Gabato contribution log, and complete README (Closes #25)` |
+| `8e1e0bc`   | `2026-12-08` | `Add UML class diagram and Big-O time and space complexity doc (Refs #25)`                           |
+| `ba2d37e`   | `2026-12-08` | `Add DISPATCH undo workload/availability tests, Gabato contribution log, and complete README (Closes #25)` |
 
 ---
 
@@ -64,15 +64,15 @@
 
 | Class / Module | Average Time Complexity | Worst-Case Time Complexity | Auxiliary Space | Role in System |
 | :--- | :--- | :--- | :--- | :--- |
-| \[suspicious link removed\] (`Zone`, `Crew`, `Request`, `StatusRecord`, `ServiceCategory`, `Status`) | `O(1)` per field/status append | `O(1)` per field/status append | `O(1)` per record (`O(k)` for `k` status records) | Validated domain entities; `Request` tracks status history in `MyLinkedList<StatusRecord>` |
-| \[suspicious link removed\] | `O(1)` ends, `O(n)` index access | `O(1)` ends, `O(n)` index access | `O(n)` total (`O(1)` per op) | Singly linked list with `head`/`tail` backing `Request.statusHistory` |
-| \[suspicious link removed\] | `O(1)` amortized `enqueue`, `O(1)` `dequeue`/`peek` | `O(n)` on resize | `O(n)` total | Circular-array FIFO queue for routine requests (urgency `1–3`) |
-| \[suspicious link removed\] | `O(1)` `push`/`pop`/`peek` | `O(1)` `push`/`pop`/`peek` | `O(n)` total | Linked LIFO stack storing `UndoAction` snapshots for undo |
-| \[suspicious link removed\] | `O(log n)` `insert`/`extractTop`, `O(1)` `peek` | `O(log n)` (`O(n)` on resize) | `O(n)` total | Array-backed binary heap ordering urgent requests (urgency `4–5`) via `RequestPriorityComparator` |
-| \[suspicious link removed\] | `O(log n)` `insert`/`search`/`delete`, `O(n)` `inOrder` | `O(n)` per op on skewed tree | `O(n)` total (`O(h)` call stack) | Binary Search Tree indexed by `requestId` with per-node duplicate buckets |
-| \[suspicious link removed\] | `O(Z + R + C + Q)` | `O(Z + R + C + Q)` | `O(Z + C + Q)` | Parses and validates `sample-data/*.csv` (`zones`, `routes`, `crews`, `requests`) |
-| \[suspicious link removed\] & \[suspicious link removed\] | `O(log n + C(V+E) log V)` dispatch | `O(n log n + n*C(V+E) log V)` | `O(n + V + E)` | Integrates all custom structures and algorithms with full `SUBMIT`/`DISPATCH`/`STATUS_CHANGE` undo |
-| \[suspicious link removed\] | Interactive CLI | Interactive CLI | `O(n + V + E)` | 10-option menu-driven terminal interface for live dispatch workflows and demos |
+| [`model/*`](../src/model/) (`Zone`, `Crew`, `Request`, `StatusRecord`, `ServiceCategory`, `Status`) | `O(1)` per field/status append | `O(1)` per field/status append | `O(1)` per record (`O(k)` for `k` status records) | Validated domain entities; `Request` tracks status history in `MyLinkedList<StatusRecord>` |
+| [`MyLinkedList`](../src/structures/MyLinkedList.java) | `O(1)` ends, `O(n)` index access | `O(1)` ends, `O(n)` index access | `O(n)` total (`O(1)` per op) | Singly linked list with `head`/`tail` backing `Request.statusHistory` |
+| [`MyQueue`](../src/structures/MyQueue.java) | `O(1)` amortized `enqueue`, `O(1)` `dequeue`/`peek` | `O(n)` on resize | `O(n)` total | Circular-array FIFO queue for routine requests (urgency `1–3`) |
+| [`MyStack`](../src/structures/MyStack.java) | `O(1)` `push`/`pop`/`peek` | `O(1)` `push`/`pop`/`peek` | `O(n)` total | Linked LIFO stack storing `UndoAction` snapshots for undo |
+| [`MyPriorityQueue`](../src/structures/MyPriorityQueue.java) | `O(log n)` `insert`/`extractTop`, `O(1)` `peek` | `O(log n)` (`O(n)` on resize) | `O(n)` total | Array-backed binary heap ordering urgent requests (urgency `4–5`) via `RequestPriorityComparator` |
+| [`MyBST`](../src/structures/MyBST.java) | `O(log n)` `insert`/`search`/`delete`, `O(n)` `inOrder` | `O(n)` per op on skewed tree | `O(n)` total (`O(h)` call stack) | Binary Search Tree indexed by `requestId` with per-node duplicate buckets |
+| [`SampleDataLoader`](../src/service/SampleDataLoader.java) | `O(Z + R + C + Q)` | `O(Z + R + C + Q)` | `O(Z + C + Q)` | Parses and validates `sample-data/*.csv` (`zones`, `routes`, `crews`, `requests`) |
+| [`DispatchService`](../src/service/DispatchService.java) & [`UndoAction`](../src/service/UndoAction.java) | `O(log n + C(V+E) log V)` dispatch | `O(n log n + n*C(V+E) log V)` | `O(n + V + E)` | Integrates all custom structures and algorithms with full `SUBMIT`/`DISPATCH`/`STATUS_CHANGE` undo |
+| [`ConsoleApp`](../src/service/ConsoleApp.java) | Interactive CLI | Interactive CLI | `O(n + V + E)` | 10-option menu-driven terminal interface for live dispatch workflows and demos |
 
 ---
 
@@ -83,16 +83,14 @@ Clean rebuild command:
 
 | Test Suite | Key Cases Verified |
 | :--- | :--- |
-| \[suspicious link removed\] | Valid/boundary/invalid `Zone`, `Crew`, `Request`, `StatusRecord`, urgency bounds (`1–5`), blank/null guards, and status history appends |
-| \[suspicious link removed\] | `addFirst`/`addLast`, `get`, `removeAt` (head/middle/tail/single-item), `toArrayList`, empty and out-of-bounds exceptions |
-| \[suspicious link removed\] | FIFO ordering, circular wrap-around, dynamic capacity doubling past 16, `peek`, empty `dequeue`/`peek` exceptions, null rejection |
-| \[suspicious link removed\] | LIFO ordering, `peek` non-mutation, deep push/pop cycles, empty `pop`/`peek` exceptions, null rejection |
-| \[suspicious link removed\] | Max-urgency + earliest-timestamp + lowest-ID tie-breaking via `RequestPriorityComparator`, heap resize, natural-order mode, empty/null guards |
-| \[suspicious link removed\] | `insert`/`search`/`contains`/`inOrder`, duplicate `requestId` bucket storage and single-entry removal, 0/1/2-child node deletion, root deletion |
-| \[suspicious link removed\] | CSV loading, urgent-before-routine dispatch, specialty skip without data loss, BST + 3 searches, 5-sort comparison, status history, `DISPATCH` undo restoring crew zone/workload/availability (`MAX_CREW_WORKLOAD`) and urgent/routine re-queueing, empty undo & invalid input guards |
-| \[suspicious link removed\] | Master runner executing all 13 test suites (`7` Gabato + `6` Ngujo) with exit-guarded summary totals |
-
----
+| [`ModelValidationTest`](../src/tests/ModelValidationTest.java) | Valid/boundary/invalid `Zone`, `Crew`, `Request`, `StatusRecord`, urgency bounds (`1–5`), blank/null guards, and status history appends |
+| [`MyLinkedListTest`](../src/tests/MyLinkedListTest.java) | `addFirst`/`addLast`, `get`, `removeAt` (head/middle/tail/single-item), `toArrayList`, empty and out-of-bounds exceptions |
+| [`MyQueueTest`](../src/tests/MyQueueTest.java) | FIFO ordering, circular wrap-around, dynamic capacity doubling past 16, `peek`, empty `dequeue`/`peek` exceptions, null rejection |
+| [`MyStackTest`](../src/tests/MyStackTest.java) | LIFO ordering, `peek` non-mutation, deep push/pop cycles, empty `pop`/`peek` exceptions, null rejection |
+| [`MyPriorityQueueTest`](../src/tests/MyPriorityQueueTest.java) | Max-urgency + earliest-timestamp + lowest-ID tie-breaking via `RequestPriorityComparator`, heap resize, natural-order mode, empty/null guards |
+| [`MyBSTTest`](../src/tests/MyBSTTest.java) | `insert`/`search`/`contains`/`inOrder`, duplicate `requestId` bucket storage and single-entry removal, 0/1/2-child node deletion, root deletion |
+| [`DispatchServiceTest`](../src/tests/DispatchServiceTest.java) | CSV loading, urgent-before-routine dispatch, specialty skip without data loss, BST + 3 searches, 5-sort comparison, status history, `DISPATCH` undo restoring crew zone/workload/availability (`MAX_CREW_WORKLOAD`) and urgent/routine re-queueing, empty undo & invalid input guards |
+| [`TestRunner`](../src/tests/TestRunner.java) | Master runner executing all 13 test suites (`7` Gabato + `6` Ngujo) with exit-guarded summary totals |
 
 ## 6. Edge Cases & Bugs Hardened
 
