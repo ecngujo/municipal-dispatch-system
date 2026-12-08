@@ -8,9 +8,4 @@ target/
 .DS_Store
 Thumbs.db
 .env
-DAY*_TODO.md
-*Todolist*.md
-*TODOLIST*.md
-Custom_Rules*.md
-*Instructions*.md
-Update_TODOLIST.md
+
