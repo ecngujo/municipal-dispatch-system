@@ -143,7 +143,7 @@ All `45` sorting runs passed the `isSorted` verification check (`verified=true`)
 
 ---
 
-## 5. Explaining Unusual Results (Defense Notes)
+## 5. Analysis of Unusual Results
 
 ### 5.1 Why Binary Search Was Slower Than Sequential Search at `N = 10,000`
 At `N = 10,000` on `SORTED` data, `Sequential Search` finished `100` lookups in `0.513 ms`, while `Binary Search Iterative` took `34.183 ms` and `Binary Search Recursive` took `4.619 ms`. Even though binary search itself only takes at most `14` steps (`O(log n)`) on `10,000` items, our [`Searchers`](../src/algorithms/Searchers.java) class enforces the safety rule that binary search must reject unsorted arrays. Every single call to `binarySearchIterative` and `binarySearchRecursive` first runs `isSorted()`, which scans up to all `10,000` items (`O(n)` time). Across `100` separate calls, `isSorted()` ran `100` full passes (`1,000,000` comparisons), whereas `Sequential Search` stops as soon as it finds a match (usually halfway through the array). In addition, `binarySearchIterative` ran first at `N = 10,000` during Java warm-up (`34.183 ms`), and by the `REVERSE_SORTED` run right afterward, the exact same iterative method dropped to `2.001 ms`. On `RANDOM` arrays, both binary search columns show `N/A (unsorted)` because calling binary search on unsorted data throws `IllegalArgumentException`.
