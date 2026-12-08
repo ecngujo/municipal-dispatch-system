@@ -57,7 +57,7 @@ Let:
 
 ## 3. Examples Where Greedy Is Not Globally Best
 
-Greedy algorithms pick the best option right in front of them without looking ahead at later requests or future stops. Below are three concrete cases where `GreedyDispatcher` misses the best overall solution.
+Greedy algorithms pick the best option right in front of them without looking ahead at later requests or future stops. Here are three scenarios we identified where `GreedyDispatcher` does not find the optimal overall solution.
 
 ### Example 1: Picking the Closest Crew Now Hurts the Next Emergency (`selectBestCrew`)
 
@@ -128,7 +128,7 @@ Suppose a crew at `Z01` has two assigned requests:
 
 ---
 
-## 4. Why We Still Use Greedy Dispatch and Possible Improvements
+## 4. Why We Chose Greedy Dispatch and Future Improvements
 
 Even though greedy dispatch is not always globally optimal, it fits a real-time municipal simulator because:
 - **Fast Response:** Crew selection and routes finish quickly without slow brute-force search over every possible combination.
@@ -136,6 +136,4 @@ Even though greedy dispatch is not always globally optimal, it fits a real-time 
 - **Simple Code:** Runs using only `ArrayList` and `Graph.shortestDistance` with no external libraries.
 
 If the system needed globally optimal plans later, we could improve it by:
-- **Matching Urgent Batches Together:** Pair multiple pending urgent requests with available crews at once to minimize total city-wide travel distance.
-- **Swapping Route Legs (2-Opt):** Check pairs of stops in the greedy route and swap them whenever doing so reduces total distance.
-- **Weighted Stop Priority:** Factor `urgencyLevel` and estimated repair minutes into stop ordering and crew workload scores.
+- **Matching Urgent Batches Together:** Instead of picking a crew one request at a time, the system could look at all pending urgent requests and all available crews at once to minimize total travel distance.
