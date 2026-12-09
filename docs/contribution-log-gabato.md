@@ -1,4 +1,4 @@
-# Contribution Log — [Full Name] Gabato
+# Contribution Log — Lorenz Andrew Gabato
 
 ## 1. Member and Branch Summary
 
@@ -47,7 +47,7 @@
 | **#18** | `main` branch sync PR                                                                                                  | Merged by Ngujo (`2009e68`)     |
 | **#20** | Custom array binary heap `MyPriorityQueue` and duplicate-safe `MyBST` with unit tests                                  | Merged by Ngujo (`e62d428`)     |
 | **#27** | Sample CSV datasets (`sample-data/*.csv`), `SampleDataLoader`, `DispatchService`, `ConsoleApp`, `DispatchServiceTest`, and `TestRunner` | Merged by Ngujo (`7c9b9b2`)     |
-| **#30** | UML class diagram, Big-O complexity doc, `DISPATCH` undo test coverage, Gabato contribution log, and final `README.md` | Ready to open for Ngujo review  |
+| **#30** | UML class diagram, Big-O complexity doc, `DISPATCH` undo test coverage, Gabato contribution log, and final `README.md` | Merged by Ngujo (`1d06de4`)  |
 
 ### Pull Requests Reviewed and Merged by Gabato (`feat/ngujo-algorithms-routing` -> `main`)
 
