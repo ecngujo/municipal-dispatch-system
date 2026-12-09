@@ -43,7 +43,7 @@
 | **#11** | Service zone `Graph` (`BFS`, `DFS`, `shortestDistance`) and five sorting algorithms (`#4`, `#5`, `#6`) | Merged by Gabato (`904e903`)    |
 | **#19** | `Searchers` sorted guard, `CrewRanker` `Comparator`, `GreedyDispatcher`, and heuristic limitations doc | Merged by Gabato (`3dd3225`)    |
 | **#28** | `BenchmarkRunner` (`100` / `1,000` / `10,000`), `BenchmarkTest`, and `docs/benchmark-report.md`        | Merged by Gabato (`f617a37`)    |
-| **#29** | CLI benchmark menu option (10), `TestRunner` wiring, `crewId` tie-breaker fix, and Ngujo contribution log  | Ready to open for Gabato review |
+| **#29** | CLI benchmark menu option (10), `TestRunner` wiring, `crewId` tie-breaker fix, and Ngujo contribution log  | Merged by Gabato (`201a5a8`) |
 
 ### Pull Requests Reviewed and Merged by Ngujo (`feat/gabato-structures-service` -> `main`)
 | PR # | Scope Reviewed | Merge Commit |
